@@ -171,7 +171,7 @@ function md(d){return+d.slice(5,7)+'月'+ +d.slice(8)+'日'}
 function keys(o){return Object.keys(o).map(Number).sort(function(a,b){return a-b})}
 function lastDay(){return BOOT.today>Y+'-12-31'?Y+'-12-31':BOOT.today}
 function store(k){try{if(k===undefined)return localStorage.getItem('reading2027')||'';k?localStorage.setItem('reading2027',k):localStorage.removeItem('reading2027')}catch(e){return''}}
-function api(fn){var a=[].slice.call(arguments,1);return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);r[fn].apply(r,a)})}
+function api(fn){var a=[].slice.call(arguments,1);if(BOOT.api)return fetch(BOOT.api,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(function(r){return r.json()},function(){throw new Error('連線中斷，請確認網路後再試一次。')}).then(function(r){if(r.ok)return r.data;throw new Error(r.error)});return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);r[fn].apply(r,a)})}
 function say(t,ok){$('#msg').innerHTML=t?'<div class="msg'+(ok?' ok':'')+'">'+esc(t)+'</div>':'';if(t)$('#msg').scrollIntoView({block:'nearest'})}
 function fail(e){var m=String(e&&e.message||e).replace(/^(Uncaught )?(Error|Exception): ?/,'');if(m.indexOf('LOGIN')>=0){store('');S.key='';join();say('這個裝置的登入已失效。請輸入登記過的 Email，我們會把專屬連結寄給您。');return}say(m||'連線中斷，請再試一次。')}
 function busy(b,on,t){b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=t}else b.textContent=b.dataset.t}
@@ -186,6 +186,7 @@ function go(v){S.view=v;say('');$$('#nav button').forEach(function(b){b.dataset.
 /* 登記 */
 function hourOpts(h){return BOOT.hours.map(function(x){return'<option value="'+x+'"'+(x===h?' selected':'')+'>'+(x<12?'早上 '+x:x===12?'中午 12':'晚上 '+(x-12))+' 點</option>'}).join('')}
 function join(){
+  if(BOOT.api&&!BOOT.loaded)return boot({}).then(join,fail);
   $('#nav').hidden=$('#foot').hidden=true;
   var n=dayOf(lastDay()),X=BOOT.social&&BOOT.social.mode==='new'?BOOT.social:null,L=BOOT.login;
   main.innerHTML=(X?'<p class="lead">用 '+esc(X.label)+' 登入成功</p><p>第一次使用，請確認姓名和 Email。下次用 '+esc(X.label)+' 登入就會自動帶入。</p>':
@@ -317,9 +318,20 @@ $('#title').textContent=BOOT.title;
 $$('#nav button').forEach(function(b){b.onclick=function(){b.dataset.v==='check'?open(lastDay()):go(b.dataset.v)}});
 $('#share').onclick=function(){var t=BOOT.url+'?openExternalBrowser=1';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say('網站網址已複製，可以貼給其他會友。',true)}).catch(function(){say('網站網址：'+t,true)})};
 $('#out').onclick=function(){store('');S.key='';S.me=null;S.rec={};BOOT.key='';BOOT.social=null;join();say('已登出這個裝置。要再次使用，請'+(BOOT.login.length?'用綁定的帳號登入，或':'')+'打開信箱裡的專屬連結。',true)};
+function boot(q){return api('boot',q).then(function(b){for(var k in b)BOOT[k]=b[k];BOOT.loaded=1})}
+function start(){
 S.key=BOOT.key||(BOOT.social&&BOOT.social.mode==='new'?'':store());
 if(!S.key){join();if(BOOT.social&&BOOT.social.mode==='bind')say('這個裝置還沒登入，請先登入再綁定。');else if(BOOT.socialError)say(BOOT.socialError)}
 else api('load',S.key).then(function(d){store(S.key);take(d);if(BOOT.social)return confirmBind();if(BOOT.page==='remind'){S.date=lastDay();go('mine');$('#remind').scrollIntoView()}else{open(lastDay());if(BOOT.socialError&&!BOOT.key)say(BOOT.socialError)}}).catch(fail);
+}
+if(!BOOT.api)start();else{
+  var Q={};location.search.replace(/[?&]([^=&]+)=([^&]*)/g,function(_,k,v){Q[k]=decodeURIComponent(v.replace(/\+/g,' '))});
+  if(Q.k||Q.state)boot(Q).then(function(){
+    // 專屬連結存好後就從網址列拿掉，避免不小心轉傳出去
+    if(BOOT.key)store(BOOT.key);
+    if(!Q.k||store()===BOOT.key)history.replaceState(null,'',location.pathname);
+    start()}).catch(fail);
+  else start()}
 })();
 </script>
 </body>

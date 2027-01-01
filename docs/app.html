@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<title>2027 一年讀經一遍｜每日打卡</title>
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf0ee;--page:#fff;--ink:#182624;--soft:#56706c;--line:#c8d5d1;--ot:#12443f;--nt:#a8243b;--gilt:#b57f14;--ot-t:#dbe9e6;--nt-t:#f7e1e5;
+--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 72px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:18px 0 14px}
+header h1{font:700 21px/1.3 var(--serif);margin:0}
+nav{display:flex;gap:20px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 0;color:var(--soft);font-weight:500}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+h2{font:700 19px/1.4 var(--sans);margin:36px 0 12px}
+p{margin:0 0 12px}
+.hint{color:var(--soft);font-size:15px}
+.btn{background:var(--ot);color:#fff;border:0;border-radius:4px;padding:13px 26px;font-weight:700;min-height:48px}
+.btn:disabled{opacity:.55;cursor:default}
+.link{background:none;border:0;padding:6px 0;color:var(--ot);text-decoration:underline;text-underline-offset:3px}
+input[type=text],input[type=email],input[type=date],select,textarea{width:100%;background:#fff;border:1px solid #8ba39e;border-radius:4px;padding:11px 12px;min-height:48px;font-size:17px}
+textarea{min-height:120px;resize:vertical;line-height:1.7}
+label.f{display:block;font-weight:500;margin:0 0 16px}
+label.f>*{margin-top:4px;font-weight:400}
+.msg{border-left:4px solid var(--nt);background:var(--nt-t);padding:10px 14px;margin:16px 0}
+.msg.ok{border-color:var(--ot);background:var(--ot-t)}
+
+/* 日期 */
+.date{display:flex;align-items:center;gap:8px;margin:6px 0 16px}
+.date button{width:48px;height:48px;flex:none;border:1px solid #8ba39e;background:#fff;border-radius:4px;font-size:22px;line-height:1}
+.date button:disabled{opacity:.35}
+.date input{flex:1;min-width:0;max-width:210px}
+.date b{margin-left:auto;font:700 20px var(--serif);white-space:nowrap}
+.seg{display:flex;margin-bottom:16px;border:1px solid var(--ot);border-radius:4px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:11px 6px;min-height:46px;color:var(--ot);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ot);color:#fff}
+
+/* 攤開的書 */
+.book{display:grid;grid-template-columns:1fr 1fr;background:var(--page);border:1px solid var(--line);border-bottom:5px double #a9bdb8;position:relative}
+.book::before{content:"";position:absolute;inset:0 50% 0 auto;width:34px;transform:translateX(50%);background:linear-gradient(90deg,transparent,rgba(24,38,36,.10) 48%,rgba(24,38,36,.17) 50%,rgba(24,38,36,.10) 52%,transparent);pointer-events:none}
+.leaf{background:none;border:0;text-align:left;padding:22px 20px 26px;min-height:270px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;--c:var(--ot)}
+.leaf.nt{--c:var(--nt)}
+.leaf:focus-visible{outline-offset:-4px}
+.leaf .t{position:absolute;top:18px;left:20px;color:var(--c);font-weight:700}
+.leaf .rib{position:absolute;top:-1px;right:24px;width:34px;height:42px;background:var(--c);opacity:.28;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 12px),0 100%);transition:height .28s ease,opacity .2s;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:17px}
+.leaf[aria-pressed=true] .rib{height:112px;opacity:1}
+.leaf .rib svg{width:20px;opacity:0}
+.leaf[aria-pressed=true] .rib svg{opacity:1}
+.leaf .v{font:700 clamp(23px,6.3vw,36px)/1.42 var(--serif)}
+.leaf .v span{display:block}
+.leaf .v i{font-style:normal;display:inline-block;white-space:nowrap}
+.leaf .s{color:var(--soft);font-size:15px;margin-top:10px}
+.rest{background:#fff;border:1px solid var(--line);padding:26px 20px}
+
+/* 自選 */
+.pick{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);padding:16px;margin-bottom:14px;--c:var(--ot);--t:var(--ot-t)}
+.pick.nt{--c:var(--nt);--t:var(--nt-t)}
+.pick h3{margin:0 0 8px;font-size:17px;color:var(--c)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;margin-top:12px;max-height:330px;overflow:auto;padding:3px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:4px;text-align:left;padding:8px 10px;line-height:1.4}
+.chip small{display:block;color:var(--soft);font-size:13px}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.chip[aria-pressed=true] small{color:#fff}
+.chosen{margin:14px 0 0}
+.chosen button{border:0;background:var(--ot-t);border-radius:4px;padding:7px 10px;margin:0 6px 6px 0}
+.chosen button.nt{background:var(--nt-t)}
+
+/* 選項 */
+fieldset{border:0;margin:34px 0 0;padding:0;min-width:0}
+legend{font-weight:700;font-size:19px;padding:0;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.opts label{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:4px;padding:11px 14px;min-height:50px;cursor:pointer}
+.opts label:has(:checked){border-color:var(--ot);box-shadow:inset 0 0 0 1px var(--ot)}
+.opts input{width:20px;height:20px;accent-color:var(--ot);flex:none;margin:0}
+fieldset input[type=text]{margin-top:8px}
+.save{margin-top:28px}
+
+/* 進度 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.meter b{font:700 34px/1.2 var(--serif)}
+.meter.nt{color:var(--nt)}.meter.ot{color:var(--ot)}
+.bar{height:10px;background:#d3dedb;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ot)}
+.bar.nt i{background:var(--nt)}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px 20px}
+.mon h3{font-size:15px;margin:0 0 5px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.days button{aspect-ratio:1;border:0;padding:0;font-size:10px;line-height:1;color:var(--soft);background:linear-gradient(90deg,var(--l,#fff) 50%,var(--r,#fff) 50%);min-width:0}
+.days button.a{--l:var(--ot)}.days button.b{--r:var(--nt)}
+.days button.h{--l:#a9c7c1;color:var(--ink)}.days button.g{--r:#e6aab4;color:var(--ink)}
+.days button.a.b{color:#fff}
+.days button.a:not(.b),.days button.b:not(.a){color:transparent}
+.days button.now{box-shadow:0 0 0 2px var(--gilt)}
+.days button:disabled{opacity:.5;cursor:default}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft);margin:14px 0 0}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line)}
+a{color:var(--ot)}
+.list li+li{border-top:1px solid var(--line)}
+.list li>button{display:flex;gap:14px;width:100%;text-align:left;background:none;border:0;padding:12px 14px;align-items:baseline}
+.list small{color:var(--soft);white-space:nowrap}
+.note{padding:14px}.note p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.set label{display:flex;align-items:center;gap:8px}.set select{width:auto}
+.set input{width:20px;height:20px;accent-color:var(--ot)}
+
+/* 社群登入 */
+.soc{display:grid;gap:10px;margin:18px 0 8px;max-width:420px}
+.soc a{display:flex;align-items:center;justify-content:center;min-height:50px;padding:10px 16px;border-radius:4px;border:1px solid #747775;background:#fff;color:#1f1f1f;font-weight:700;text-decoration:none}
+.soc a.LINE{background:#06703a;border-color:#06703a;color:#fff}
+.soc a.FACEBOOK{background:#0b5fcc;border-color:#0b5fcc;color:#fff}
+.acct{display:flex;justify-content:space-between;gap:12px;padding:12px 14px}
+
+/* 全體 */
+.lead{font:700 clamp(22px,5.4vw,30px)/1.5 var(--serif);margin:14px 0 4px}
+.stack{display:flex;height:26px;background:#d3dedb}
+.stack i{display:block}
+.cols{display:flex;align-items:flex-end;gap:4px;height:130px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--soft);min-width:0}
+.cols i{display:block;background:var(--ot);min-height:2px;margin:2px 0}
+.tools{display:flex;gap:10px;margin-bottom:10px}.tools select{width:auto}
+.person{display:grid;grid-template-columns:minmax(84px,1fr) 2fr;gap:4px 16px;padding:12px 14px;align-items:center}
+.person>div:first-child{overflow-wrap:anywhere}
+.person small{display:block}
+.pr{display:grid;grid-template-columns:36px 1fr 74px;gap:8px;align-items:center;font-size:13px;line-height:1.5}
+.pr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;align-items:center;color:var(--soft)}
+@media(max-width:430px){header{padding-bottom:6px}.leaf{padding:20px 14px 22px;min-height:250px}.leaf .t{left:14px}.leaf .rib{right:16px;width:30px}.date input{padding:11px 8px}.date b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="title"></h1>
+    <nav id="nav" hidden><button data-v="check">打卡</button><button data-v="mine">我的進度</button><button data-v="all">全體</button></nav>
+  </header>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <main id="main"><p class="hint">載入中…</p></main>
+  <footer id="foot" hidden><span id="who"></span><button class="link" id="share">複製網站網址</button><button class="link" id="out">換人使用</button></footer>
+</div>
+<script>var BOOT={"api":"https://script.google.com/macros/s/AKfycbwOWdbz6tnL3wNb4f5CjeiiYRYDS_DQsJ6m8pZc2tE6N9puOJCSaR9pdtIRKPSyV-vCVQ/exec","title":"2027 一年讀經一遍","year":2027,"plan":[["創一1～23","太一1～6"],["創一24～二6","太一7～25"],["創二7～25","太二1～三6"],["創三1～21","太三7～四11"],["創三22～四26","太四12～五3"],["創五1～六22","太五4～20"],["創七1～八22","太五21～48"],["創九1～十32","太六1～18"],["創十一1～十二20","太六19～七12"],["創十三1～十四24","太七13～29"],["創十五1～十六16","太八1～34"],["創十七1～十八33","太九1～17"],["創十九1～二十18","太九18～十15"],["創二一1～二二24","太十16～十一1"],["創二三1～二四67","太十一2～30"],["創二五1～二六35","太十二1～37"],["創二七1～二八22","太十二38～50"],["創二九1～三十43","太十三1～23"],["創三一1～55","太十三24～52"],["創三二1～三四31","太十三53～十四21"],["創三五1～三六43","太十四22～36"],["創三七1～三九23","太十五1～39"],["創四十1～四一57","太十六1～12"],["創四二1～四三34","太十六13～27"],["創四四1～四五28","太十六28～十七27"],["創四六1～四七31","太十八1～35"],["創四八1～四九15","太十九1～26"],["創四九16～五十26","太十九27～二十16"],["出一1～二25","太二十17～二一11"],["出三1～四31","太二一12～46"],["出五1～六30","太二二1～22"],["出七1～八32","太二二23～二三12"],["出九1～十29","太二三13～39"],["出十一1～十二14","太二四1～26"],["出十二15～51","太二四27～51"],["出十三1～十四31","太二五1～13"],["出十五1～27","太二五14～30"],["出十六1～36","太二五31～二六13"],["出十七1～十八27","太二六14～56"],["出十九1～二十26","太二六57～二七26"],["出二一1～二二31","太二七27～66"],["出二三1～二四18","太二八1～20"],["出二五1～22","可一1～8"],["出二五23～40","可一9～20"],["出二六1～30","可一21～45"],["出二六31～二七19","可二1～28"],["出二七20～二八21","可三1～35"],["出二八22～43","可四1～34"],["出二九1～21","可四35～五43"],["出二九22～46","可六1～44"],["出三十1～21","可六45～七30"],["出三十22～三一18","可七31～八26"],["出三二1～三三23","可八27～九32"],["出三四1～三五35","可九33～十12"],["出三六1～三八31","可十13～52"],["出三九1～四十38","可十一1～26"],["利一1～17","可十一27～十二37"],["利二1～三17","可十二38～十三37"],["利四1～35","可十四1～26"],["利五1～六23","可十四27～52"],["利六24～七38","可十四53～十五15"],["利八1～九24","可十五16～47"],["利十1～20","可十六1～20"],["利十一1～十二8","路一1～25"],["利十三1～59","路一26～56"],["利十四1～20","路一57～80"],["利十四21～57","路二1～39"],["利十五1～33","路二40～三20"],["利十六1～34","路三21～四13"],["利十七1～十八30","路四14～44"],["利十九1～二十27","路五1～六11"],["利二一1～二二33","路六12～49"],["利二三1～32","路七1～35"],["利二三33～二四23","路七36～八21"],["利二五1～55","路八22～56"],["利二六1～46","路九1～36"],["利二七1～34","路九37～62"],["民一1～二34","路十1～24"],["民三1～四49","路十25～42"],["民五1～六27","路十一1～36"],["民七1～八26","路十一37～十二12"],["民九1～十36","路十二13～48"],["民十一1～十四45","路十二49～十三9"],["民十五1～十六50","路十三10～十四14"],["民十七1～十九22","路十四15～十五7"],["民二十1～二一35","路十五8～32"],["民二二1～二四25","路十六1～18"],["民二五1～二七23","路十六19～十七19"],["民二八1～三十16","路十七20～十八8"],["民三一1～三三56","路十八9～43"],["民三四1～三六13","路十九1～27"],["申一1～二37","路十九28～二十19"],["申三1～四49","路二十20～二一4"],["申五1～七26","路二一5～二二6"],["申八1～九29","路二二7～46"],["申十1～十一32","路二二47～二三25"],["申十二1～十四21","路二三26～二四12"],["申十四22～十六17","路二四13～53"],["申十六18～十九21","約一1～18"],["申二十1～二二30","約一19～51"],["申二三1～二五19","約二1～22"],["申二六1～二七26","約二23～三13"],["申二八1～二九29","約三14～36"],["申三十1～三二52","約四1～26"],["申三三1～三四12","約四27～54"],["書一1～二24","約五1～30"],["書三1～五15","約五31～六15"],["書六1～八35","約六16～51"],["書九1～十二24","約六52～71"],["書十三1～十七18","約七1～24"],["書十八1～二一45","約七25～52"],["書二二1～二四33","約七53～八27"],["士一1～二23","約八28～59"],["士三1～五31","約九1～41"],["士六1～八32","約十1～30"],["士八33～十二15","約十31～十一16"],["士十三1～十六31","約十一17～57"],["士十七1～十九30","約十二1～24"],["士二十1～二一25","約十二25～50"],["得一1～二23","約十三1～38"],["得三1～四22","約十四1～6"],["撒上一1～三21","約十四7～31"],["撒上四1～六21","約十五1～十六4"],["撒上七1～九27","約十六5～33"],["撒上十1～十三23","約十七1～13"],["撒上十四1～十五35","約十七14～24"],["撒上十六1～十七58","約十七25～十八27"],["撒上十八1～二十42","約十八28～十九22"],["撒上二一1～二四22","約十九23～37"],["撒上二五1～二八25","約十九38～二十13"],["撒上二九1～三一13","約二十14～25"],["撒下一1～二32","約二十26～二一14"],["撒下三1～五25","約二一15～25"],["撒下六1～七29","徒一1～26"],["撒下八1～十一27","徒二1～21"],["撒下十二1～十三39","徒二22～41"],["撒下十四1～十六23","徒二42～三18"],["撒下十七1～十九43","徒三19～四31"],["撒下二十1～二二51","徒四32～五32"],["撒下二三1～二四25","徒五33～七1"],["王上一1～53","徒七2～八3"],["王上二1～三46","徒八4～40"],["王上四1～六38","徒九1～43"],["王上七1～51","徒十1～43"],["王上八1～66","徒十44～十一30"],["王上九1～十29","徒十二1～十三4"],["王上十一1～43","徒十三5～52"],["王上十二1～十三34","徒十四1～十五11"],["王上十四1～十五34","徒十五12～十六5"],["王上十六1～十八46","徒十六6～40"],["王上十九1～二十43","徒十七1～34"],["王上二一1～王下一18","徒十八1～28"],["王下二1～四44","徒十九1～41"],["王下五1～七20","徒二十1～38"],["王下八1～九37","徒二一1～26"],["王下十1～十二21","徒二一27～二二21"],["王下十三1～十五38","徒二二22～二三15"],["王下十六1～十七41","徒二三16～二四27"],["王下十八1～十九37","徒二五1～二六32"],["王下二十1～二二20","徒二七1～44"],["王下二三1～二五30","徒二八1～31"],["代上一1～三24","羅一1～7"],["代上四1～六81","羅一8～32"],["代上七1～九44","羅二1～29"],["代上十1～十二40","羅三1～31"],["代上十三1～十六43","羅四1～25"],["代上十七1～二十8","羅五1～11"],["代上二一1～二三32","羅五12～21"],["代上二四1～二六32","羅六1～23"],["代上二七1～二九30","羅七1～25"],["代下一1～三17","羅八1～6"],["代下四1～六42","羅八7～27"],["代下七1～八18","羅八28～39"],["代下九1～31","羅九1～十3"],["代下十1～十一23","羅十4～21"],["代下十二1～十五19","羅十一1～36"],["代下十六1～十九11","羅十二1～8"],["代下二十1～二二12","羅十二9～十三14"],["代下二三1～二六23","羅十四1～23"],["代下二七1～二九36","羅十五1～24"],["代下三十1～三二33","羅十五25～十六16"],["代下三三1～三六23","羅十六17～27"],["拉一1～二70","林前一1～9"],["拉三1～六22","林前一10～31"],["拉七1～八36","林前二1～16"],["拉九1～十44","林前三1～13"],["尼一1～二20","林前三14～四9"],["尼三1～四23","林前四10～五13"],["尼五1～六14","林前六1～16"],["尼六15～八18","林前六17～七24"],["尼九1～十39","林前七25～八13"],["尼十一1～十二47","林前九1～27"],["尼十三1～31","林前十1～13"],["斯一1～三15","林前十14～十一6"],["斯四1～七10","林前十一7～26"],["斯八1～十3","林前十一27～十二11"],["伯一1～三26","林前十二12～31"],["伯四1～九35","林前十三1～十四12"],["伯十1～十七16","林前十四13～33"],["伯十八1～二三17","林前十四34～十五19"],["伯二四1～三一40","林前十五20～34"],["伯三二1～三七24","林前十五35～58"],["伯三八1～四二17","林前十六1～24"],["詩一1～二12","林後一1～14"],["詩三1～七17","林後一15～二11"],["詩八1～十18","林後二12～三6"],["詩十一1～十六11","林後三7～18"],["詩十七1～十九14","林後四1～12"],["詩二十1～二二31","林後四13～五8"],["詩二三1～二五22","林後五9～21"],["詩二六1～三一24","林後六1～七7"],["詩三二1～三五28","林後七8～八15"],["詩三六1～三八22","林後八16～九15"],["詩三九1～四一13","林後十1～18"],["詩四二1～四四26","林後十一1～33"],["詩四五1～17","林後十二1～21"],["詩四六1～四九20","林後十三1～14"],["詩五十1～五二9","加一1～14"],["詩五三1～五八11","加一15～二13"],["詩五九1～六四10","加二14～21"],["詩六五1～六八35","加三1～14"],["詩六九1～七二20","加三15～四7"],["詩七三1～七七20","加四8～31"],["詩七八1～八一16","加五1～23"],["詩八二1～八七7","加五24～六10"],["詩八八1～九一16","加六11～18"],["詩九二1～九七12","弗一1～6"],["詩九八1～一○三22","弗一7～14"],["詩一○四1～一○六48","弗一15～23"],["詩一○七1～一○九31","弗二1～10"],["詩一一○1～一一五18","弗二11～19"],["詩一一六1～一一九32","弗二20～三8"],["詩一一九33～120","弗三9～19"],["詩一一九121～一二四8","弗三20～四3"],["詩一二五1～一三二18","弗四4～16"],["詩一三三1～一三八8","弗四17～32"],["詩一三九1～一四四15","弗五1～21"],["詩一四五1～一五○6","弗五22～33"],["箴一1～四27","弗六1～13"],["箴五1～十二28","弗六14～24"],["箴十三1～十八24","腓一1～19"],["箴十九1～二四34","腓一20～二4"],["箴二五1～三一31","腓二5～16"],["傳一1～五20","腓二17～三6"],["傳六1～十二14","腓三7～16"],["歌一1～17","腓三17～四9"],["歌二1～17","腓四10～23"],["歌三1～四6","西一1～14"],["歌四7～五1","西一15～29"],["歌五2～六3","西二1～17"],["歌六4～13","西二18～三11"],["歌七1～八14","西三12～四18"],["賽一1～31","帖前一1～10"],["賽二1～四6","帖前二1～20"],["賽五1～六13","帖前三1～四12"],["賽七1～八22","帖前四13～五11"],["賽九1～十34","帖前五12～28"],["賽十一1～十三22","帖後一1～二12"],["賽十四1～32","帖後二13～三18"],["賽十五1～十九25","提前一1～4"],["賽二十1～二二25","提前一5～20"],["賽二三1～二六21","提前二1～15"],["賽二七1～二八29","提前三1～13"],["賽二九1～三十33","提前三14～四5"],["賽三一1～三五10","提前四6～五25"],["賽三六1～三七38","提前六1～21"],["賽三八1～四十31","提後一1～18"],["賽四一1～四二25","提後二1～三13"],["賽四三1～四四28","提後三14～四22"],["賽四五1～四六13","多一1～16"],["賽四七1～四八22","多二1～15"],["賽四九1～26","多三1～15"],["賽五十1～五二15","門1～25"],["賽五三1～五四17","來一1～3"],["賽五五1～五六12","來一4～14"],["賽五七1～五八14","來二1～18"],["賽五九1～六十22","來三1～19"],["賽六一1～六二12","來四1～13"],["賽六三1～六四12","來四14～五10"],["賽六五1～六六24","來五11～六3"],["耶一1～二19","來六4～20"],["耶二20～三25","來七1～28"],["耶四1～五31","來八1～13"],["耶六1～七34","來九1～14"],["耶八1～九26","來九15～28"],["耶十1～十二17","來十1～25"],["耶十三1～十四22","來十26～39"],["耶十五1～十六9","來十一1～19"],["耶十六10～十七27","來十一20～40"],["耶十八1～十九15","來十二1～14"],["耶二十1～二二30","來十二15～24"],["耶二三1～40","來十二25～十三7"],["耶二四1～二七22","來十三8～15"],["耶二八1～三十24","來十三16～25"],["耶三一1～40","雅一1～18"],["耶三二1～三三26","雅一19～二13"],["耶三四1～三五19","雅二14～三18"],["耶三六1～三七21","雅四1～17"],["耶三八1～四十16","雅五1～20"],["耶四一1～四四30","彼前一1～5"],["耶四五1～四八10","彼前一6～12"],["耶四八11～四九22","彼前一13～25"],["耶四九23～五十28","彼前二1～10"],["耶五十29～五一32","彼前二11～三7"],["耶五一33～五二34","彼前三8～22"],["哀一1～二22","彼前四1～14"],["哀三1～66","彼前四15～五4"],["哀四1～五22","彼前五5～14"],["結一1～28","彼後一1～4"],["結二1～五17","彼後一5～18"],["結六1～九11","彼後一19～二3"],["結十1～十二28","彼後二4～22"],["結十三1～十五8","彼後三1～9"],["結十六1～十七24","彼後三10～14"],["結十八1～二十44","彼後三15～18"],["結二十45～二二31","約壹一1～4"],["結二三1～二四27","約壹一5～7"],["結二五1～二七36","約壹一8～二11"],["結二八1～三十26","約壹二12～24"],["結三一1～三三33","約壹二25～三5"],["結三四1～三五15","約壹三6～18"],["結三六1～38","約壹三19～四6"],["結三七1～三八13","約壹四7～21"],["結三八14～四十3","約壹五1～13"],["結四十4～27","約壹五14～21"],["結四十28～四一26","約貳1～13"],["結四二1～四四31","約參1～14"],["結四五1～四六24","猶1～10"],["結四七1～四八35","猶11～25"],["但一1～二30","啟一1～6"],["但二31～三30","啟一7～13"],["但四1～五31","啟一14～20"],["但六1～七28","啟二1～7"],["但八1～九27","啟二8～11"],["但十1～十一19","啟二12～17"],["但十一20～十二13","啟二18～29"],["何一1～二1","啟三1～6"],["何二2～三5","啟三7～13"],["何四1～五15","啟三14～22"],["何六1～七16","啟四1～11"],["何八1～九17","啟五1～14"],["何十1～十一12","啟六1～17"],["何十二1～十四9","啟七1～17"],["珥一1～二17","啟八1～12"],["珥二18～三21","啟八13～九21"],["摩一1～二16","啟十1～11"],["摩三1～五27","啟十一1～15"],["摩六1～九15","啟十一16～十二4"],["俄1～21","啟十二5～18"],["拿一1～四11","啟十三1～18"],["彌一1～三12","啟十四1～12"],["彌四1～七20","啟十四13～十五8"],["鴻一1～三19","啟十六1～21"],["哈一1～二20","啟十七1～18"],["哈三1～番一18","啟十八1～十九4"],["番二1～三20","啟十九5～16"],["該一1～二23","啟十九17～二十6"],["亞一1～二13","啟二十7～15"],["亞三1～四14","啟二一1～2"],["亞五1～八23","啟二一3～13"],["亞九1～十一17","啟二一14～21"],["亞十二1～十四21","啟二一22～二二2"],["瑪一1～二17","啟二二3～15"],["瑪三1～四6","啟二二16～21"]],"status":["完成","部分完成","補進度中","今日休息","其他"],"care":["不需要，感謝主","需要同伴為我代禱","希望有人陪我一起讀經","其他"],"careNone":"不需要，感謝主","hours":[5,6,7,8,12,18,20,21,22],"login":[],"social":null,"socialError":"","key":"","page":"","needCode":false};BOOT.url=location.origin+location.pathname;BOOT.today=new Date(Date.now()+288e5).toISOString().slice(0,10);</script>
+<script>
+(function(){
+'use strict';
+var P=BOOT.plan, N=P.length, Y=BOOT.year, $=function(s,r){return(r||document).querySelector(s)}, $$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
+var main=$('#main');
+var NAMES=[{'創':'創世記','出':'出埃及記','利':'利未記','民':'民數記','申':'申命記','書':'約書亞記','士':'士師記','得':'路得記','撒上':'撒母耳記上','撒下':'撒母耳記下','王上':'列王紀上','王下':'列王紀下','代上':'歷代志上','代下':'歷代志下','拉':'以斯拉記','尼':'尼希米記','斯':'以斯帖記','伯':'約伯記','詩':'詩篇','箴':'箴言','傳':'傳道書','歌':'雅歌','賽':'以賽亞書','耶':'耶利米書','哀':'耶利米哀歌','結':'以西結書','但':'但以理書','何':'何西阿書','珥':'約珥書','摩':'阿摩司書','俄':'俄巴底亞書','拿':'約拿書','彌':'彌迦書','鴻':'那鴻書','哈':'哈巴谷書','番':'西番雅書','該':'哈該書','亞':'撒迦利亞書','瑪':'瑪拉基書'},
+{'太':'馬太福音','可':'馬可福音','路':'路加福音','約':'約翰福音','徒':'使徒行傳','羅':'羅馬書','林前':'哥林多前書','林後':'哥林多後書','加':'加拉太書','弗':'以弗所書','腓':'腓立比書','西':'歌羅西書','帖前':'帖撒羅尼迦前書','帖後':'帖撒羅尼迦後書','提前':'提摩太前書','提後':'提摩太後書','多':'提多書','門':'腓利門書','來':'希伯來書','雅':'雅各書','彼前':'彼得前書','彼後':'彼得後書','約壹':'約翰壹書','約貳':'約翰貳書','約參':'約翰參書','猶':'猶大書','啟':'啟示錄'}];
+var KT=['舊約','新約'],KC=['ot','nt'];
+// 把「王上二一1～王下一18」拆成 [[王上,二一1～],[王下,一18]]
+function parts(s){var o=[];s.replace(/([^○一二三四五六七八九十0-9～]+)([○一二三四五六七八九十0-9～]+)/g,function(_,b,r){o.push([b,r])});return o}
+var BOOKS=[0,1].map(function(k){var m={};P.forEach(function(r,i){parts(r[k]).forEach(function(p){(m[p[0]]=m[p[0]]||[]).push(i+1)})});return m});
+
+var S={key:'',me:null,rec:{},date:'',mode:'day',view:'check',ot:{},nt:{},book:['',''],done:[{},{}],part:[{},{}]};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function utc(d){return Date.parse(d+'T00:00:00Z')}
+function iso(ms){return new Date(ms).toISOString().slice(0,10)}
+function dayOf(d){var n=Math.round((utc(d)-Date.UTC(Y,0,1))/864e5)+1;return n>=1&&n<=N?n:0}
+function dateOf(n){return iso(Date.UTC(Y,0,n))}
+function md(d){return+d.slice(5,7)+'月'+ +d.slice(8)+'日'}
+function keys(o){return Object.keys(o).map(Number).sort(function(a,b){return a-b})}
+function lastDay(){return BOOT.today>Y+'-12-31'?Y+'-12-31':BOOT.today}
+function store(k){try{if(k===undefined)return localStorage.getItem('reading2027')||'';k?localStorage.setItem('reading2027',k):localStorage.removeItem('reading2027')}catch(e){return''}}
+function api(fn){var a=[].slice.call(arguments,1);if(BOOT.api)return fetch(BOOT.api,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(function(r){return r.json()},function(){throw new Error('連線中斷，請確認網路後再試一次。')}).then(function(r){if(r.ok)return r.data;throw new Error(r.error)});return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);r[fn].apply(r,a)})}
+function say(t,ok){$('#msg').innerHTML=t?'<div class="msg'+(ok?' ok':'')+'">'+esc(t)+'</div>':'';if(t)$('#msg').scrollIntoView({block:'nearest'})}
+function fail(e){var m=String(e&&e.message||e).replace(/^(Uncaught )?(Error|Exception): ?/,'');if(m.indexOf('LOGIN')>=0){store('');S.key='';join();say('這個裝置的登入已失效。請輸入登記過的 Email，我們會把專屬連結寄給您。');return}say(m||'連線中斷，請再試一次。')}
+function busy(b,on,t){b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=t}else b.textContent=b.dataset.t}
+
+function take(d){
+  BOOT.today=d.today;S.me=d.me;S.linked=d.linked;S.bind=d.bind;S.rec={};S.done=[{},{}];S.part=[{},{}];
+  d.records.forEach(function(r){S.rec[r.d]=r;[r.ot,r.nt].forEach(function(l,k){l.forEach(function(n){(r.s==='完成'?S.done:S.part)[k][n]=1})})});
+  $('#nav').hidden=$('#foot').hidden=false;$('#who').textContent=S.me.name;
+}
+function go(v){S.view=v;say('');$$('#nav button').forEach(function(b){b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});({check:check,mine:mine,all:all})[v]();scrollTo(0,0)}
+
+/* 登記 */
+function hourOpts(h){return BOOT.hours.map(function(x){return'<option value="'+x+'"'+(x===h?' selected':'')+'>'+(x<12?'早上 '+x:x===12?'中午 12':'晚上 '+(x-12))+' 點</option>'}).join('')}
+function join(){
+  if(BOOT.api&&!BOOT.loaded)return boot({}).then(join,fail);
+  $('#nav').hidden=$('#foot').hidden=true;
+  var n=dayOf(lastDay()),X=BOOT.social&&BOOT.social.mode==='new'?BOOT.social:null,L=BOOT.login;
+  main.innerHTML=(X?'<p class="lead">用 '+esc(X.label)+' 登入成功</p><p>第一次使用，請確認姓名和 Email。下次用 '+esc(X.label)+' 登入就會自動帶入。</p>':
+  '<p class="lead">'+(n?'今天讀到第 '+n+' 天':'一年讀經一遍')+'</p>'+(L.length?'<p>用平常的帳號登入，第一次只要確認姓名和 Email。</p><div class="soc">'+L.map(function(x){return'<a class="'+x.p+'" href="'+esc(x.url)+'" target="_top">使用 '+x.label+' 登入</a>'}).join('')+'</div>'+inApp(L)+'<h2>或用 Email 登記</h2>':'')+
+  '<p>'+(L.length?'':'先登記一次，之後打開就能打卡。')+'已經登記過的，輸入同一個 Email，專屬連結會寄到信箱。</p>')+
+  '<form id="jf" novalidate><label class="f">姓名<input type="text" id="jn" maxlength="30" autocomplete="name" value="'+esc(X?X.name:'')+'"></label><label class="f">Email<input type="email" id="je" maxlength="120" autocomplete="email" value="'+esc(X?X.email:'')+'"></label>'+
+  (X&&!X.email?'<p class="hint">'+esc(X.label)+' 沒有提供 Email，請自行填寫。</p>':'')+
+  (BOOT.needCode?'<label class="f">通關碼<input type="text" id="jc" autocomplete="off"></label>':'')+
+  '<div class="set" style="margin-bottom:22px"><label><input type="checkbox" id="jr" checked>每天寄 Email 提醒我</label><select id="jh" aria-label="提醒時間">'+hourOpts(7)+'</select></div>'+
+  '<p class="hint">登記後，其他已登記的會友看得到您的姓名與讀經進度。Email、代禱內容與亮光只有您和管理同工看得到。</p><button class="btn">登記並開始打卡</button></form>';
+  $('#jf').onsubmit=function(ev){ev.preventDefault();say('');var b=$('.btn',this);
+    if(!$('#jn').value.trim())return say('請填寫姓名。');
+    busy(b,true,'登記中…');
+    api('register',$('#jn').value,$('#je').value,$('#jr').checked,+$('#jh').value,BOOT.needCode?$('#jc').value:'',X?X.ticket:'').then(function(d){
+      if(d.sent){busy(b,false);return say('這個 Email 已經登記過，專屬連結已寄出。請到信箱打開連結，找不到時也看看垃圾郵件匣。'+(X?'打開後，到「我的進度」最下方就能綁定 '+X.label+'。':''),true)}
+      BOOT.social=null;S.key=d.key;store(d.key);take(d);open(lastDay(),'check')}).catch(function(e){busy(b,false);fail(e)})}
+}
+// Google 不允許在 App 內建瀏覽器登入
+function inApp(L){var u=navigator.userAgent,ln=/ Line\//i.test(u);if(!ln&&!/FBAN|FBAV|Instagram/.test(u)||!L.some(function(x){return x.p==='GOOGLE'}))return'';
+  return'<p class="hint">Google 不能在 App 內建的瀏覽器登入。'+(ln?'<a href="'+esc(BOOT.url)+'?openExternalBrowser=1" target="_top">改用手機瀏覽器開啟</a>':'請從右上角選單選「用瀏覽器開啟」。')+'</p>'}
+function confirmBind(){
+  var X=BOOT.social;$$('#nav button').forEach(function(b){b.removeAttribute('aria-current')});S.view='bind';
+  main.innerHTML='<p class="lead">綁定 '+esc(X.label)+' 帳號</p><p>要把 '+esc(X.label)+'「'+esc(X.name||X.email)+'」綁定到會友「'+esc(S.me.name)+'」嗎？綁定後，用 '+esc(X.label)+' 登入就能直接打卡。</p><button class="btn" id="by">綁定</button> <button class="link" id="bn" style="margin-left:14px">先不要</button>';
+  $('#by').onclick=function(){var b=this;busy(b,true,'綁定中…');api('bindAccount',S.key,X.ticket).then(function(d){BOOT.social=null;take(d);S.date=lastDay();go('mine');say('已綁定 '+X.label+'，下次可以直接用它登入。',true)}).catch(function(e){busy(b,false);fail(e)})};
+  $('#bn').onclick=function(){BOOT.social=null;open(lastDay())};
+}
+
+/* 打卡 */
+var F={};
+function blank(){return{s:'',sNote:'',care:[BOOT.careNone],cNote:'',note:''}}
+function preset(){var n=dayOf(S.date);S.ot={};S.nt={};if(n){S.ot[n]=1;S.nt[n]=1}}
+function open(d,v){
+  S.date=d;F=blank();S.mode='day';preset();
+  var r=S.rec[d];
+  if(!r)return go(v||'check');
+  S.view='check';main.innerHTML='<p class="hint">載入 '+md(d)+' 的紀錄…</p>';
+  api('getRecord',S.key,d).then(function(x){if(S.date!==d)return;
+    if(x){F={s:x.s,sNote:x.sNote,care:x.care.length?x.care:[BOOT.careNone],cNote:x.cNote,note:x.note};S.ot={};S.nt={};x.ot.forEach(function(n){S.ot[n]=1});x.nt.forEach(function(n){S.nt[n]=1});
+      var n=dayOf(d);if(x.ot.concat(x.nt).some(function(q){return q!==n}))S.mode='book';
+      if(x.s==='今日休息'||!x.ot.length&&!x.nt.length)preset()}
+    go('check')}).catch(fail)
+}
+function keep(){if(!$('#cf'))return;var s=$('[name=s]:checked');F.s=s?s.value:'';F.sNote=$('#sn').value;F.care=$$('[name=c]:checked').map(function(i){return i.value});F.cNote=$('#cn').value;F.note=$('#note').value}
+function check(){
+  var d=S.date,n=dayOf(d),wk='日一二三四五六'[new Date(utc(d)).getUTCDay()],old=S.rec[d];
+  main.innerHTML='<form id="cf" novalidate><div class="date"><button type="button" id="pv" aria-label="前一天"'+(d<=Y+'-01-01'?' disabled':'')+'>‹</button><input type="date" id="dt" aria-label="打卡日期" value="'+d+'" min="'+Y+'-01-01" max="'+lastDay()+'"><button type="button" id="nx" aria-label="後一天"'+(d>=lastDay()?' disabled':'')+'>›</button><b>'+(n?'第'+n+'天':'')+' 週'+wk+'</b></div>'+
+  (old?'<p class="hint">這一天已經打過卡，修改後再按一次就會更新。</p>':'')+
+  '<div class="seg"><button type="button" data-m="day" aria-pressed="'+(S.mode==='day')+'">照每天進度</button><button type="button" data-m="book" aria-pressed="'+(S.mode==='book')+'">自選書卷</button></div><div id="sel"></div>'+
+  '<fieldset><legend>完成狀況</legend><div class="opts">'+BOOT.status.map(function(s){return'<label><input type="radio" name="s" value="'+esc(s)+'"'+(F.s===s?' checked':'')+'>'+esc(s)+'</label>'}).join('')+'</div><input type="text" id="sn" maxlength="200" placeholder="請說明" aria-label="其他完成狀況說明" value="'+esc(F.sNote)+'"><p class="hint" style="margin:10px 0 0">選「完成」的經文才會算進讀經進度。</p></fieldset>'+
+  '<fieldset><legend>是否需要代禱或同伴關心？</legend><div class="opts">'+BOOT.care.map(function(s){return'<label><input type="checkbox" name="c" value="'+esc(s)+'"'+(F.care.indexOf(s)>=0?' checked':'')+'>'+esc(s)+'</label>'}).join('')+'</div><input type="text" id="cn" maxlength="500" placeholder="想說的內容，只有管理同工看得到" aria-label="代禱或關心說明" value="'+esc(F.cNote)+'"></fieldset>'+
+  '<fieldset><legend><label for="note">今天摸著的經節或亮光</label></legend><textarea id="note" maxlength="3000">'+esc(F.note)+'</textarea></fieldset>'+
+  '<button class="btn save">'+(old?'更新打卡':'完成打卡')+'</button></form>';
+  $('#dt').onchange=function(){if(this.value&&this.value>=this.min&&this.value<=this.max)open(this.value);else{this.value=S.date;say('請選 '+Y+' 年 1 月 1 日到今天之間的日期。')}};
+  $('#pv').onclick=function(){open(iso(utc(d)-864e5))};$('#nx').onclick=function(){open(iso(utc(d)+864e5))};
+  $$('.seg button').forEach(function(b){b.onclick=function(){if(S.mode===b.dataset.m)return;keep();S.mode=b.dataset.m;if(S.mode==='day')preset();else{var o=keys(S.ot),t=keys(S.nt);if(o.concat(t).every(function(q){return q===n})&&!old){S.ot={};S.nt={}}}check()}});
+  $$('[name=c]').forEach(function(i){i.onchange=function(){if(i.checked)$$('[name=c]').forEach(function(j){if((i.value===BOOT.careNone)!==(j.value===BOOT.careNone))j.checked=false});sync()}});
+  $$('[name=s]').forEach(function(i){i.onchange=sync});
+  function sync(){var s=$('[name=s]:checked');$('#sn').hidden=!(s&&s.value==='其他');$('#cn').hidden=!$$('[name=c]:checked').some(function(i){return i.value!==BOOT.careNone});$('#sel').style.opacity=s&&s.value==='今日休息'?.45:1}
+  sync();sel();
+  $('#cf').onsubmit=function(ev){ev.preventDefault();save()};
+}
+function big(s){return parts(s).map(function(p){var k=NAMES[0][p[0]]||NAMES[1][p[0]];return'<span>'+k+'</span><span>'+p[1].replace(/[^～]+～?/g,'<i>$&</i>')+'</span>'}).join('')}
+var TICK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 11l5 5 9-12"/></svg>';
+function sel(){
+  var box=$('#sel'),n=dayOf(S.date),sets=[S.ot,S.nt];
+  if(S.mode==='day'){
+    if(!n){box.innerHTML='<div class="rest">全年進度到 12 月 30 日讀完，今天沒有新的經文。要補讀的話，請選「自選書卷」。</div>';return}
+    box.innerHTML='<div class="book">'+[0,1].map(function(k){var on=!!sets[k][n];return'<button type="button" class="leaf '+KC[k]+'" data-k="'+k+'" aria-pressed="'+on+'"><span class="t">'+KT[k]+'</span><span class="rib">'+TICK+'</span><span class="v">'+big(P[n-1][k])+'</span><span class="s">'+(S.done[k][n]?'已讀完':on?'列入這次打卡':'不列入，點一下加回')+'</span></button>'}).join('')+'</div>';
+    $$('.leaf',box).forEach(function(b){b.onclick=function(){var k=+b.dataset.k;if(sets[k][n])delete sets[k][n];else sets[k][n]=1;sel();$$('.leaf')[k].focus({preventScroll:true})}});
+    return}
+  box.innerHTML=[0,1].map(function(k){
+    return'<div class="pick '+KC[k]+'"><h3>'+KT[k]+'</h3><select data-k="'+k+'" aria-label="選擇'+KT[k]+'書卷"><option value="">選擇書卷</option>'+Object.keys(NAMES[k]).map(function(b){var l=BOOKS[k][b],c=l.filter(function(x){return S.done[k][x]}).length;return'<option value="'+b+'"'+(S.book[k]===b?' selected':'')+'>'+NAMES[k][b]+(c?'（已讀 '+c+'/'+l.length+'）':'')+'</option>'}).join('')+'</select>'+
+    (S.book[k]?'<div class="chips">'+BOOKS[k][S.book[k]].map(function(x){return'<button type="button" class="chip" data-k="'+k+'" data-n="'+x+'" aria-pressed="'+!!sets[k][x]+'">'+P[x-1][k]+'<small>第'+x+'天'+(S.done[k][x]?'，已讀完':'')+'</small></button>'}).join('')+'</div>':'')+'</div>'}).join('')+
+    '<div class="chosen">'+([0,1].map(function(k){return keys(sets[k]).map(function(x){return'<button type="button" class="'+KC[k]+'" data-k="'+k+'" data-x="'+x+'" aria-label="移除 '+P[x-1][k]+'">'+P[x-1][k]+' ✕</button>'}).join('')}).join('')||'<span class="hint">還沒有選經文。選好書卷後，點選讀過的範圍，可以選多段。</span>')+'</div>';
+  $$('select',box).forEach(function(s){s.onchange=function(){S.book[+s.dataset.k]=s.value;sel()}});
+  $$('.chip,.chosen button',box).forEach(function(b){b.onclick=function(){var t=sets[+b.dataset.k],x=b.dataset.n||b.dataset.x,c=b.closest('.chips'),y=c&&c.scrollTop;if(t[x])delete t[x];else t[x]=1;sel();if(c){var q=$('.chip[data-k="'+b.dataset.k+'"][data-n="'+x+'"]');q.parentNode.scrollTop=y;q.focus({preventScroll:true})}}});
+}
+function save(){
+  keep();say('');
+  if(!F.s)return say('請選擇完成狀況。');
+  var r={d:S.date,s:F.s,sNote:F.sNote,care:F.care,cNote:F.cNote,note:F.note,ot:keys(S.ot),nt:keys(S.nt)},b=$('.save');
+  busy(b,true,'儲存中…');
+  api('saveRecord',S.key,r).then(function(d){take(d);var t=md(S.date)+'打卡完成。已讀完舊約 '+keys(S.done[0]).length+' 段、新約 '+keys(S.done[1]).length+' 段。';go('mine');say(t,true)}).catch(function(e){busy(b,false);fail(e)})
+}
+
+/* 我的進度 */
+function pct(a){return a?Math.max(.1,Math.round(a/N*1000)/10):0}
+function mine(){
+  var now=lastDay(),tn=Math.round((utc(now)-Date.UTC(Y,0,1))/864e5)+1,c=[0,1].map(function(k){return keys(S.done[k]).length});
+  var miss=[];for(var n=1;n<=Math.min(tn,N);n++){var m=[0,1].filter(function(k){return!S.done[k][n]});if(m.length)miss.push([n,m])}
+  var h='<div class="two" style="margin-top:14px">'+[0,1].map(function(k){return'<div class="meter '+KC[k]+'">'+KT[k]+'<br><b>'+pct(c[k])+'%</b><div class="bar '+KC[k]+'"><i style="width:'+pct(c[k])+'%"></i></div><span class="hint">'+c[k]+' / '+N+' 段</span></div>'}).join('')+'</div><h2>全年進度</h2><div class="year">';
+  for(var mo=0;mo<12;mo++){h+='<div class="mon"><h3>'+(mo+1)+' 月</h3><div class="days">';var L=new Date(Date.UTC(Y,mo+1,0)).getUTCDate(),f=new Date(Date.UTC(Y,mo,1)).getUTCDay();
+    for(var i=1;i<=L;i++){var d=iso(Date.UTC(Y,mo,i)),q=dayOf(d),cl=[];if(q){S.done[0][q]?cl.push('a'):S.part[0][q]&&cl.push('h');S.done[1][q]?cl.push('b'):S.part[1][q]&&cl.push('g')}if(d===BOOT.today)cl.push('now');
+      var tip=md(d)+(q?'，'+P[q-1].map(function(v,k){return v+(S.done[k][q]?'已讀完':'')}).join('、'):'');
+      h+='<button data-d="'+d+'" class="'+cl.join(' ')+'"'+(i===1?' style="grid-column:'+(f+1)+'"':'')+(d>now?' disabled':'')+' title="'+tip+'" aria-label="'+tip+'">'+i+'</button>'}h+='</div></div>'}
+  h+='</div><p class="key"><span><i style="background:var(--ot)"></i>舊約讀完</span><span><i style="background:var(--nt)"></i>新約讀完</span><span><i style="background:linear-gradient(90deg,#a9c7c1 50%,#e6aab4 50%)"></i>部分或補讀中</span><span>點日期可以打卡或修改</span></p>';
+  h+='<h2>還沒讀完的進度</h2>'+(miss.length?'<p class="hint">到今天共有 '+miss.length+' 天，點一下就能補打卡。</p><ul class="list">'+miss.slice(0,S.more?400:6).map(function(x){return'<li><button data-d="'+dateOf(x[0])+'"><small>'+md(dateOf(x[0]))+'</small><span>'+x[1].map(function(k){return P[x[0]-1][k]}).join('、')+'</span></button></li>'}).join('')+'</ul>'+(miss.length>6&&!S.more?'<button class="link" id="more">顯示全部 '+miss.length+' 天</button>':''):'<p>到今天的進度都讀完了。</p>');
+  h+='<h2>最近的亮光</h2><div id="notes"><p class="hint">載入中…</p></div><h2 id="remind">每日提醒</h2><div class="set"><label><input type="checkbox" id="ro"'+(S.me.remind?' checked':'')+'>寄 Email 提醒我</label><select id="rh" aria-label="提醒時間">'+hourOpts(S.me.hour)+'</select><button class="btn" id="rs">儲存提醒</button></div><p class="hint" style="margin-top:10px">寄到 '+esc(S.me.email)+'。當天已經打卡就不會寄。</p>';
+  if(S.bind.length||S.linked.length)h+='<h2>登入方式</h2><ul class="list">'+S.linked.map(function(l){return'<li class="acct"><span>'+esc(l)+'</span><span class="hint">已綁定</span></li>'}).join('')+S.bind.filter(function(x){return S.linked.indexOf(x.label)<0}).map(function(x){return'<li class="acct"><span>'+x.label+'</span><a href="'+esc(x.url)+'" target="_top">綁定 '+x.label+'</a></li>'}).join('')+'</ul>'+inApp(S.bind);
+  main.innerHTML=h;
+  $$('[data-d]',main).forEach(function(b){b.onclick=function(){open(b.dataset.d)}});
+  if($('#more'))$('#more').onclick=function(){S.more=1;var y=scrollY;mine();scrollTo(0,y)};
+  $('#rs').onclick=function(){var b=this;busy(b,true,'儲存中…');api('setRemind',S.key,$('#ro').checked,+$('#rh').value).then(function(r){S.me.remind=r.remind;S.me.hour=r.hour;busy(b,false);say(r.remind?'提醒已儲存。':'已停止每日提醒。',true)}).catch(function(e){busy(b,false);fail(e)})};
+  api('myNotes',S.key).then(function(l){var x=$('#notes');if(x)x.innerHTML=l.length?'<ul class="list">'+l.map(function(r){return'<li class="note"><small>'+md(r.d)+'　'+esc([r.otText,r.ntText].filter(Boolean).join('、'))+'</small><p>'+esc(r.note)+'</p></li>'}).join('')+'</ul>':'<p class="hint">打卡時寫下的經節和亮光會出現在這裡。</p>'}).catch(fail);
+}
+
+/* 全體 */
+var SC={'完成':'#12443f','部分完成':'#4f958a','補進度中':'#b57f14','今日休息':'#8fa5b5','其他':'#7a5c86'};
+function all(){
+  main.innerHTML='<p class="hint">載入中…</p>';
+  api('dashboard',S.key).then(function(D){
+    if(S.view!=='all')return;
+    var T=D.people.length,c=D.people.filter(function(p){return p.today}).length,sum=function(k){return D.people.reduce(function(a,p){return a+p[k]},0)},av=function(k){return Math.round(sum(k)/T/N*1000)/10};
+    var ds=[],e=utc(lastDay());for(var i=13;i>=0;i--){var d=iso(e-i*864e5);if(d>=Y+'-01-01')ds.push(d)}
+    var mx=Math.max.apply(0,ds.map(function(d){return D.daily[d]||0}).concat(1));
+    main.innerHTML='<p class="lead">今天 '+c+' 人打卡，共 '+T+' 人登記</p>'+
+    '<div class="stack">'+BOOT.status.map(function(s){var v=D.statusToday[s]||0;return v?'<i style="width:'+v/T*100+'%;background:'+SC[s]+'"></i>':''}).join('')+'</div><p class="key">'+BOOT.status.map(function(s){return'<span><i style="background:'+SC[s]+'"></i>'+s+' '+(D.statusToday[s]||0)+'</span>'}).join('')+'<span><i style="background:#d3dedb"></i>還沒打卡 '+(T-c)+'</span></p>'+
+    '<h2>全體平均進度</h2><div class="two">'+[0,1].map(function(k){var v=av(KC[k]);return'<div class="meter '+KC[k]+'">'+KT[k]+'<br><b>'+v+'%</b><div class="bar '+KC[k]+'"><i style="width:'+v+'%"></i></div></div>'}).join('')+'</div>'+
+    '<h2>最近每天打卡人數</h2><div class="cols">'+ds.map(function(d){var v=D.daily[d]||0;return'<div>'+v+'<i style="height:'+v/mx*72+'%"></i>'+ +d.slice(5,7)+'/'+ +d.slice(8)+'</div>'}).join('')+'</div>'+
+    '<h2>每個人的進度</h2><div class="tools"><input type="text" id="q" placeholder="找姓名" aria-label="找姓名"><select id="so" aria-label="排序"><option value="last">最近打卡</option><option value="sum">進度多的在前</option><option value="name">姓名</option></select></div><ul class="list" id="pl"></ul>';
+    function draw(){var q=$('#q').value.trim(),o=$('#so').value,l=D.people.filter(function(p){return p.name.indexOf(q)>=0}).sort(function(a,b){return o==='name'?a.name.localeCompare(b.name,'zh-Hant'):o==='sum'?b.ot+b.nt-a.ot-a.nt:a.last<b.last?1:a.last>b.last?-1:0});
+      $('#pl').innerHTML=l.map(function(p){return'<li class="person"><div>'+esc(p.name)+'<small>'+(p.today?'今天：'+esc(p.today):p.last?'上次 '+md(p.last):'還沒打卡')+'</small></div><div>'+[0,1].map(function(k){var v=p[KC[k]];return'<div class="pr"><span>'+KT[k]+'</span><span class="bar '+KC[k]+'"><i style="width:'+pct(v)+'%"></i></span><span>'+v+' / '+N+'</span></div>'}).join('')+'</div></li>'}).join('')||'<li class="note">找不到這個姓名。</li>'}
+    $('#q').oninput=draw;$('#so').onchange=draw;draw();
+  }).catch(fail);
+}
+
+/* 開始 */
+$('#title').textContent=BOOT.title;
+$$('#nav button').forEach(function(b){b.onclick=function(){b.dataset.v==='check'?open(lastDay()):go(b.dataset.v)}});
+$('#share').onclick=function(){var t=BOOT.url+'?openExternalBrowser=1';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say('網站網址已複製，可以貼給其他會友。',true)}).catch(function(){say('網站網址：'+t,true)})};
+$('#out').onclick=function(){store('');S.key='';S.me=null;S.rec={};BOOT.key='';BOOT.social=null;join();say('已登出這個裝置。要再次使用，請'+(BOOT.login.length?'用綁定的帳號登入，或':'')+'打開信箱裡的專屬連結。',true)};
+function boot(q){return api('boot',q).then(function(b){for(var k in b)BOOT[k]=b[k];BOOT.loaded=1})}
+function start(){
+S.key=BOOT.key||(BOOT.social&&BOOT.social.mode==='new'?'':store());
+if(!S.key){join();if(BOOT.social&&BOOT.social.mode==='bind')say('這個裝置還沒登入，請先登入再綁定。');else if(BOOT.socialError)say(BOOT.socialError)}
+else api('load',S.key).then(function(d){store(S.key);take(d);if(BOOT.social)return confirmBind();if(BOOT.page==='remind'){S.date=lastDay();go('mine');$('#remind').scrollIntoView()}else{open(lastDay());if(BOOT.socialError&&!BOOT.key)say(BOOT.socialError)}}).catch(fail);
+}
+if(!BOOT.api)start();else{
+  var Q={};location.search.replace(/[?&]([^=&]+)=([^&]*)/g,function(_,k,v){Q[k]=decodeURIComponent(v.replace(/\+/g,' '))});
+  if(Q.k||Q.state)boot(Q).then(function(){
+    // 專屬連結存好後就從網址列拿掉，避免不小心轉傳出去
+    if(BOOT.key)store(BOOT.key);
+    if(!Q.k||store()===BOOT.key)history.replaceState(null,'',location.pathname);
+    start()}).catch(fail);
+  else start()}
+})();
+</script>
+</body>
+</html>

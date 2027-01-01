@@ -92,14 +92,24 @@ function header_(sh, titles, widths) {
 /* ───────── 網頁 ───────── */
 
 function doGet(e) {
-  var q = (e && e.parameter) || {}, k = String(q.k || '');
+  var boot = boot_((e && e.parameter) || {});
+  boot.title = CONFIG.TITLE; boot.year = CONFIG.YEAR; boot.plan = PLAN;
+  boot.status = STATUS; boot.care = CARE; boot.careNone = CARE_NONE; boot.hours = HOURS;
+  boot.url = siteUrl_();
+  var t = HtmlService.createTemplateFromFile('Index');
+  t.boot = JSON.stringify(boot).replace(/</g, '\\u003c');
+  return t.evaluate().setTitle(CONFIG.TITLE + '｜每日打卡')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** 每次開啟頁面時才會變動的資料：日期、登入連結、專屬連結與社群登入的結果。 */
+function boot_(q) {
+  q = q || {};
+  var k = String(q.k || '');
   var boot = {
-    title: CONFIG.TITLE, year: CONFIG.YEAR, today: today_(), plan: PLAN,
-    status: STATUS, care: CARE, careNone: CARE_NONE, hours: HOURS,
-    needCode: !!CONFIG.JOIN_CODE, url: siteUrl_(),
+    today: today_(), needCode: !!CONFIG.JOIN_CODE, login: socialLinks_(''), social: null, socialError: '',
     key: /^[\w-]+\.[0-9a-f]{32}$/.test(k) ? k : '',
-    page: String(q.p || '') === 'remind' ? 'remind' : '',
-    login: socialLinks_(''), social: null, socialError: ''
+    page: String(q.p || '') === 'remind' ? 'remind' : ''
   };
   if (q.state && (q.code || q.error)) {
     try {
@@ -112,10 +122,27 @@ function doGet(e) {
       boot.socialError = err && err.friendly ? err.message : '社群登入沒有完成，請再試一次，或改用 Email 登入。';
     }
   }
-  var t = HtmlService.createTemplateFromFile('Index');
-  t.boot = JSON.stringify(boot).replace(/</g, '\\u003c');
-  return t.evaluate().setTitle(CONFIG.TITLE + '｜每日打卡')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  return boot;
+}
+
+/**
+ * 給放在 GitHub Pages 的打卡頁（docs/app.html）使用。
+ * 網頁放在外面，瀏覽器同時登入多個 Google 帳號時才不會打不開。只開放下列功能。
+ */
+function doPost(e) {
+  var api = {
+    boot: boot_, register: register, load: load, getRecord: getRecord, myNotes: myNotes,
+    saveRecord: saveRecord, setRemind: setRemind, dashboard: dashboard, bindAccount: bindAccount
+  };
+  var out;
+  try {
+    var req = JSON.parse(e.postData.contents);
+    if (!Object.prototype.hasOwnProperty.call(api, req.fn)) throw new Error('不支援的功能。');
+    out = { ok: true, data: api[req.fn].apply(null, Array.isArray(req.args) ? req.args : []) };
+  } catch (err) {
+    out = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
 /* ───────── 社群登入（OAuth 授權碼流程） ───────── */
