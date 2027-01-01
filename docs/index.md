@@ -2,6 +2,8 @@
 
 這是台北市召會第63會所提供的讀經打卡網站，幫助會友照著進度，用一年讀完新舊約聖經。
 
+<p><a href="https://script.google.com/macros/s/AKfycbwOWdbz6tnL3wNb4f5CjeiiYRYDS_DQsJ6m8pZc2tE6N9puOJCSaR9pdtIRKPSyV-vCVQ/exec?openExternalBrowser=1" style="display:inline-block;background:#12443f;color:#fff;padding:14px 32px;border-radius:4px;font-size:20px;font-weight:700;text-decoration:none">開始打卡</a></p>
+
 ## 可以做什麼
 
 - 每天記錄舊約、新約的讀經進度
