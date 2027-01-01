@@ -35,6 +35,9 @@ label.f>*{margin-top:4px;font-weight:400}
 .msg{border-left:4px solid var(--nt);background:var(--nt-t);padding:10px 14px;margin:16px 0}
 .msg.ok{border-color:var(--ot);background:var(--ot-t)}
 
+#me{margin:6px 0 14px;padding:10px 14px;background:#fff;border:1px solid var(--line);overflow-wrap:anywhere}
+#me span{display:block;color:var(--soft)}
+
 /* 日期 */
 .date{display:flex;align-items:center;gap:8px;margin:6px 0 16px}
 .date button{width:48px;height:48px;flex:none;border:1px solid #8ba39e;background:#fff;border-radius:4px;font-size:22px;line-height:1}
@@ -144,9 +147,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding-top:12px;display
   <header><h1 id="title"></h1>
     <nav id="nav" hidden><button data-v="check">打卡</button><button data-v="mine">我的進度</button><button data-v="all">全體</button></nav>
   </header>
+  <p id="me" hidden>打卡人員　<b id="who"></b><span id="mail"></span></p>
   <div id="msg" role="status" aria-live="polite"></div>
   <main id="main"><p class="hint">載入中…</p></main>
-  <footer id="foot" hidden><span id="who"></span><button class="link" id="share">複製網站網址</button><button class="link" id="out">換人使用</button></footer>
+  <footer id="foot" hidden><button class="link" id="share">複製網站網址</button><button class="link" id="out">換人使用</button></footer>
 </div>
 <script>var BOOT = <?!= boot ?>;</script>
 <script>
@@ -179,13 +183,14 @@ function busy(b,on,t){b.disabled=on;if(on){b.dataset.t=b.textContent;b.textConte
 function take(d){
   BOOT.today=d.today;S.me=d.me;S.linked=d.linked;S.bind=d.bind;S.rec={};S.done=[{},{}];S.part=[{},{}];
   d.records.forEach(function(r){S.rec[r.d]=r;[r.ot,r.nt].forEach(function(l,k){l.forEach(function(n){(r.s==='完成'?S.done:S.part)[k][n]=1})})});
-  $('#nav').hidden=$('#foot').hidden=false;$('#who').textContent=S.me.name;
+  $('#nav').hidden=$('#foot').hidden=$('#me').hidden=false;$('#who').textContent=S.me.name;$('#mail').textContent=S.me.email;
 }
 function go(v){S.view=v;say('');$$('#nav button').forEach(function(b){b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});({check:check,mine:mine,all:all})[v]();scrollTo(0,0)}
 
 /* 登記 */
 function hourOpts(h){return BOOT.hours.map(function(x){return'<option value="'+x+'"'+(x===h?' selected':'')+'>'+(x<12?'早上 '+x:x===12?'中午 12':'晚上 '+(x-12))+' 點</option>'}).join('')}
 function join(){
+  $('#me').hidden=true;
   if(BOOT.api&&!BOOT.loaded)return boot({}).then(join,fail);
   $('#nav').hidden=$('#foot').hidden=true;
   var n=dayOf(lastDay()),X=BOOT.social&&BOOT.social.mode==='new'?BOOT.social:null,L=BOOT.login;
@@ -196,7 +201,7 @@ function join(){
   (X&&!X.email?'<p class="hint">'+esc(X.label)+' 沒有提供 Email，請自行填寫。</p>':'')+
   (BOOT.needCode?'<label class="f">通關碼<input type="text" id="jc" autocomplete="off"></label>':'')+
   '<div class="set" style="margin-bottom:22px"><label><input type="checkbox" id="jr" checked>每天寄 Email 提醒我</label><select id="jh" aria-label="提醒時間">'+hourOpts(7)+'</select></div>'+
-  '<p class="hint">登記後，其他已登記的會友看得到您的姓名與讀經進度。Email、代禱內容與亮光只有您和管理同工看得到。</p><button class="btn">登記並開始打卡</button></form>';
+  '<p class="hint">登記後，其他已登記的聖徒看得到您的姓名與讀經進度。Email、代禱內容與亮光只有您和管理同工看得到。</p><button class="btn">登記並開始打卡</button></form>';
   $('#jf').onsubmit=function(ev){ev.preventDefault();say('');var b=$('.btn',this);
     if(!$('#jn').value.trim())return say('請填寫姓名。');
     busy(b,true,'登記中…');
@@ -209,7 +214,7 @@ function inApp(L){var u=navigator.userAgent,ln=/ Line\//i.test(u);if(!ln&&!/FBAN
   return'<p class="hint">Google 不能在 App 內建的瀏覽器登入。'+(ln?'<a href="'+esc(BOOT.url)+'?openExternalBrowser=1" target="_top">改用手機瀏覽器開啟</a>':'請從右上角選單選「用瀏覽器開啟」。')+'</p>'}
 function confirmBind(){
   var X=BOOT.social;$$('#nav button').forEach(function(b){b.removeAttribute('aria-current')});S.view='bind';
-  main.innerHTML='<p class="lead">綁定 '+esc(X.label)+' 帳號</p><p>要把 '+esc(X.label)+'「'+esc(X.name||X.email)+'」綁定到會友「'+esc(S.me.name)+'」嗎？綁定後，用 '+esc(X.label)+' 登入就能直接打卡。</p><button class="btn" id="by">綁定</button> <button class="link" id="bn" style="margin-left:14px">先不要</button>';
+  main.innerHTML='<p class="lead">綁定 '+esc(X.label)+' 帳號</p><p>要把 '+esc(X.label)+'「'+esc(X.name||X.email)+'」綁定到聖徒「'+esc(S.me.name)+'」嗎？綁定後，用 '+esc(X.label)+' 登入就能直接打卡。</p><button class="btn" id="by">綁定</button> <button class="link" id="bn" style="margin-left:14px">先不要</button>';
   $('#by').onclick=function(){var b=this;busy(b,true,'綁定中…');api('bindAccount',S.key,X.ticket).then(function(d){BOOT.social=null;take(d);S.date=lastDay();go('mine');say('已綁定 '+X.label+'，下次可以直接用它登入。',true)}).catch(function(e){busy(b,false);fail(e)})};
   $('#bn').onclick=function(){BOOT.social=null;open(lastDay())};
 }
@@ -316,7 +321,7 @@ function all(){
 /* 開始 */
 $('#title').textContent=BOOT.title;
 $$('#nav button').forEach(function(b){b.onclick=function(){b.dataset.v==='check'?open(lastDay()):go(b.dataset.v)}});
-$('#share').onclick=function(){var t=BOOT.url+'?openExternalBrowser=1';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say('網站網址已複製，可以貼給其他會友。',true)}).catch(function(){say('網站網址：'+t,true)})};
+$('#share').onclick=function(){var t=BOOT.url+'?openExternalBrowser=1';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say('網站網址已複製，可以貼給其他聖徒。',true)}).catch(function(){say('網站網址：'+t,true)})};
 $('#out').onclick=function(){store('');S.key='';S.me=null;S.rec={};BOOT.key='';BOOT.social=null;join();say('已登出這個裝置。要再次使用，請'+(BOOT.login.length?'用綁定的帳號登入，或':'')+'打開信箱裡的專屬連結。',true)};
 function boot(q){return api('boot',q).then(function(b){for(var k in b)BOOT[k]=b[k];BOOT.loaded=1})}
 function start(){
