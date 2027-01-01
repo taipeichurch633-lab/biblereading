@@ -23,7 +23,7 @@ var CARE_NONE = '不需要，感謝主';
 var CARE = [CARE_NONE, '需要同伴為我代禱', '希望有人陪我一起讀經', '其他'];
 var HOURS = [5, 6, 7, 8, 12, 18, 20, 21, 22];
 
-var T_USER = '聖徒', T_LOG = '打卡紀錄', T_PLAN = '讀經進度表', T_CARE = '代禱關心', T_LOGIN = '社群帳號';
+var T_USER = '聖徒', T_LOG = '打卡紀錄', T_PLAN = '讀經進度表', T_CARE = '代禱關心', T_LOGIN = '社群帳號', T_AWARD = '獎勵名單';
 var H_USER = ['聖徒ID', '姓名', 'Email', '每日提醒', '提醒時間(時)', '登記時間', '最後提醒日'];
 var H_LOG = ['聖徒ID', '日期', '完成狀況', '舊約天數', '新約天數', '姓名', 'Email', '舊約進度', '新約進度',
   '狀況說明', '代禱與關心', '關心說明', '經節或亮光', '首次打卡時間', '最後更新時間'];
@@ -45,6 +45,11 @@ var SOCIAL = {
     scope: 'public_profile,email'
   }
 };
+
+var H_AWARD = ['獲得日期', '姓名', 'Email', '獎勵', '聖徒ID'];
+
+/** 里程碑：累計讀完的天數（當天舊約、新約都完成才算一天）。網頁的 MILE 要用同樣的天數。 */
+var MILESTONES = [[30, '滿 1 個月'], [91, '滿 3 個月'], [182, '滿 6 個月'], [364, '全部完成']];
 
 /* ───────── 第一次安裝 ───────── */
 
@@ -410,9 +415,29 @@ function saveRecord(key, rec) {
       sNote, care.join('、'), cNote, note].map(text_).concat([first, now]);
     sh.getRange(hit ? hit.row : sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
     SpreadsheetApp.flush();
+    try { award_(u); } catch (err) { console.warn('獎勵名單未更新：' + err); }
   });
   clearBoard_();
   return load_(u);
+}
+
+/** 達到里程碑時記到「獎勵名單」，方便同工準備勉勵的禮物。每人每項只記一次。 */
+function award_(u) {
+  var ot = {}, nt = {};
+  scan_().forEach(function (r) {
+    if (r.id !== u.id || r.s !== '完成') return;
+    r.ot.forEach(function (n) { ot[n] = 1; });
+    r.nt.forEach(function (n) { nt[n] = 1; });
+  });
+  var days = Object.keys(ot).filter(function (n) { return nt[n]; }).length;
+  var got = MILESTONES.filter(function (m) { return days >= m[0]; });
+  if (!got.length) return;
+  if (!sheet_(T_AWARD)) header_(ss_.insertSheet(T_AWARD), H_AWARD, [110, 110, 230, 120, 130]);
+  var have = {};
+  rows_(T_AWARD, 5).forEach(function (r) { if (String(r[4]) === u.id) have[String(r[3])] = 1; });
+  got.forEach(function (m) {
+    if (!have[m[1]]) sheet_(T_AWARD).appendRow([today_(), u.name, u.email, m[1], u.id].map(text_));
+  });
 }
 
 function setRemind(key, on, hour) {
