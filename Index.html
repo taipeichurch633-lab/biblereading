@@ -177,7 +177,7 @@ function lastDay(){return BOOT.today>Y+'-12-31'?Y+'-12-31':BOOT.today}
 function store(k){try{if(k===undefined)return localStorage.getItem('reading2027')||'';k?localStorage.setItem('reading2027',k):localStorage.removeItem('reading2027')}catch(e){return''}}
 function api(fn){var a=[].slice.call(arguments,1);if(BOOT.api)return fetch(BOOT.api,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a})}).then(function(r){return r.json()},function(){throw new Error('連線中斷，請確認網路後再試一次。')}).then(function(r){if(r.ok)return r.data;throw new Error(r.error)});return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);r[fn].apply(r,a)})}
 function say(t,ok){$('#msg').innerHTML=t?'<div class="msg'+(ok?' ok':'')+'">'+esc(t)+'</div>':'';if(t)$('#msg').scrollIntoView({block:'nearest'})}
-function fail(e){var m=String(e&&e.message||e).replace(/^(Uncaught )?(Error|Exception): ?/,'');if(m.indexOf('LOGIN')>=0){store('');S.key='';join();say('這個裝置的登入已失效。請輸入登記過的 Email，我們會把專屬連結寄給您。');return}say(m||'連線中斷，請再試一次。')}
+function fail(e){var m=String(e&&e.message||e).replace(/^(Uncaught )?(Error|Exception): ?/,'');if(m.indexOf('LOGIN')>=0){store('');S.key='';join();say('這個裝置的登入已失效。請輸入登記過的姓名或 Email。');return}say(m||'連線中斷，請再試一次。')}
 function busy(b,on,t){b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=t}else b.textContent=b.dataset.t}
 
 function take(d){
@@ -189,25 +189,44 @@ function go(v){S.view=v;say('');$$('#nav button').forEach(function(b){b.dataset.
 
 /* 登記 */
 function hourOpts(h){return BOOT.hours.map(function(x){return'<option value="'+x+'"'+(x===h?' selected':'')+'>'+(x<12?'早上 '+x:x===12?'中午 12':'晚上 '+(x-12))+' 點</option>'}).join('')}
+function enter(d){BOOT.social=null;S.key=d.key;store(d.key);take(d);open(lastDay(),'check')}
 function join(){
   $('#me').hidden=true;
   if(BOOT.api&&!BOOT.loaded)return boot({}).then(join,fail);
   $('#nav').hidden=$('#foot').hidden=true;
-  var n=dayOf(lastDay()),X=BOOT.social&&BOOT.social.mode==='new'?BOOT.social:null,L=BOOT.login;
+  if(BOOT.social&&BOOT.social.mode==='new')return reg();
+  var n=dayOf(lastDay()),L=BOOT.login;
+  main.innerHTML='<p class="lead">'+(n?'今天讀到第 '+n+' 天':'一年讀經一遍')+'</p><form id="lf" novalidate><label class="f">姓名或 Email<input type="text" id="lw" maxlength="120" autocomplete="username"></label><label class="f" id="lb" hidden>Email<input type="email" id="le" maxlength="120" autocomplete="email"></label><button class="btn">進入打卡</button></form>'+
+  '<p style="margin-top:22px">第一次使用？<button class="link" id="new">登記新的姓名和 Email</button></p>'+
+  (L.length?'<h2>或用平常的帳號登入</h2><div class="soc">'+L.map(function(x){return'<a class="'+x.p+'" href="'+esc(x.url)+'" target="_top">使用 '+x.label+' 登入</a>'}).join('')+'</div>'+inApp(L):'');
+  $('#new').onclick=function(){say('');reg($('#lw').value)};
+  $('#lw').oninput=function(){$('#lb').hidden=true;$('#le').value=''};
+  $('#lf').onsubmit=function(ev){ev.preventDefault();say('');var b=$('.btn',this),w=$('#lw').value.trim(),e=$('#le').value.trim();
+    if(!w)return say('請輸入姓名或 Email。');
+    if(!$('#lb').hidden&&!e)return say('請輸入登記時的 Email。');
+    busy(b,true,'進入中…');
+    api('login',w,e).then(function(d){
+      if(d.key)return enter(d);
+      busy(b,false);
+      if(d.needEmail){$('#lb').hidden=false;$('#le').focus();return say('有同名的聖徒，請再輸入登記時的 Email。')}
+      reg(w);say('找不到「'+w+'」。如果登記過，請按「返回」檢查有沒有打錯；第一次使用請在這裡登記。')}).catch(function(x){busy(b,false);fail(x)})}
+}
+function reg(w){
+  w=String(w||'').trim();var X=BOOT.social&&BOOT.social.mode==='new'?BOOT.social:null,at=w.indexOf('@')>=0;
   main.innerHTML=(X?'<p class="lead">用 '+esc(X.label)+' 登入成功</p><p>第一次使用，請確認姓名和 Email。下次用 '+esc(X.label)+' 登入就會自動帶入。</p>':
-  '<p class="lead">'+(n?'今天讀到第 '+n+' 天':'一年讀經一遍')+'</p>'+(L.length?'<p>用平常的帳號登入，第一次只要確認姓名和 Email。</p><div class="soc">'+L.map(function(x){return'<a class="'+x.p+'" href="'+esc(x.url)+'" target="_top">使用 '+x.label+' 登入</a>'}).join('')+'</div>'+inApp(L)+'<h2>或用 Email 登記</h2>':'')+
-  '<p>'+(L.length?'':'先登記一次，之後打開就能打卡。')+'已經登記過的，輸入同一個 Email，專屬連結會寄到信箱。</p>')+
-  '<form id="jf" novalidate><label class="f">姓名<input type="text" id="jn" maxlength="30" autocomplete="name" value="'+esc(X?X.name:'')+'"></label><label class="f">Email<input type="email" id="je" maxlength="120" autocomplete="email" value="'+esc(X?X.email:'')+'"></label>'+
+  '<p class="lead">第一次登記</p><p>登記一次就好，之後輸入姓名或 Email 就能進入。</p>')+
+  '<form id="jf" novalidate><label class="f">姓名<input type="text" id="jn" maxlength="30" autocomplete="name" value="'+esc(X?X.name:at?'':w)+'"></label><label class="f">Email<input type="email" id="je" maxlength="120" autocomplete="email" value="'+esc(X?X.email:at?w:'')+'"></label>'+
   (X&&!X.email?'<p class="hint">'+esc(X.label)+' 沒有提供 Email，請自行填寫。</p>':'')+
   (BOOT.needCode?'<label class="f">通關碼<input type="text" id="jc" autocomplete="off"></label>':'')+
   '<div class="set" style="margin-bottom:22px"><label><input type="checkbox" id="jr" checked>每天寄 Email 提醒我</label><select id="jh" aria-label="提醒時間">'+hourOpts(7)+'</select></div>'+
-  '<p class="hint">登記後，其他已登記的聖徒看得到您的姓名與讀經進度。Email、代禱內容與亮光只有您和管理同工看得到。</p><button class="btn">登記並開始打卡</button></form>';
+  '<p class="hint">登記後，其他已登記的聖徒看得到您的姓名與讀經進度。Email、代禱內容與亮光只有您和管理同工看得到。</p><button class="btn">登記並開始打卡</button>'+(X?'':' <button type="button" class="link" id="rb" style="margin-left:14px">返回</button>')+'</form>';
+  if(!X)$('#rb').onclick=function(){say('');join()};
   $('#jf').onsubmit=function(ev){ev.preventDefault();say('');var b=$('.btn',this);
     if(!$('#jn').value.trim())return say('請填寫姓名。');
     busy(b,true,'登記中…');
     api('register',$('#jn').value,$('#je').value,$('#jr').checked,+$('#jh').value,BOOT.needCode?$('#jc').value:'',X?X.ticket:'').then(function(d){
       if(d.sent){busy(b,false);return say('這個 Email 已經登記過，專屬連結已寄出。請到信箱打開連結，找不到時也看看垃圾郵件匣。'+(X?'打開後，到「我的進度」最下方就能綁定 '+X.label+'。':''),true)}
-      BOOT.social=null;S.key=d.key;store(d.key);take(d);open(lastDay(),'check')}).catch(function(e){busy(b,false);fail(e)})}
+      enter(d)}).catch(function(e){busy(b,false);fail(e)})}
 }
 // Google 不允許在 App 內建瀏覽器登入
 function inApp(L){var u=navigator.userAgent,ln=/ Line\//i.test(u);if(!ln&&!/FBAN|FBAV|Instagram/.test(u)||!L.some(function(x){return x.p==='GOOGLE'}))return'';
@@ -229,7 +248,7 @@ function open(d,v){
   if(!r)return go(v||'check');
   S.view='check';main.innerHTML='<p class="hint">載入 '+md(d)+' 的紀錄…</p>';
   api('getRecord',S.key,d).then(function(x){if(S.date!==d)return;
-    if(x){F={s:x.s,sNote:x.sNote,care:x.care.length?x.care:[BOOT.careNone],cNote:x.cNote,note:x.note};S.ot={};S.nt={};x.ot.forEach(function(n){S.ot[n]=1});x.nt.forEach(function(n){S.nt[n]=1});
+    if(x){F={kept:x.kept,s:x.s,sNote:x.sNote,care:x.care.length||x.kept?x.care:[BOOT.careNone],cNote:x.cNote,note:x.note};S.ot={};S.nt={};x.ot.forEach(function(n){S.ot[n]=1});x.nt.forEach(function(n){S.nt[n]=1});
       var n=dayOf(d);if(x.ot.concat(x.nt).some(function(q){return q!==n}))S.mode='book';
       if(x.s==='今日休息'||!x.ot.length&&!x.nt.length)preset()}
     go('check')}).catch(fail)
@@ -238,7 +257,7 @@ function keep(){if(!$('#cf'))return;var s=$('[name=s]:checked');F.s=s?s.value:''
 function check(){
   var d=S.date,n=dayOf(d),wk='日一二三四五六'[new Date(utc(d)).getUTCDay()],old=S.rec[d];
   main.innerHTML='<form id="cf" novalidate><div class="date"><button type="button" id="pv" aria-label="前一天"'+(d<=Y+'-01-01'?' disabled':'')+'>‹</button><input type="date" id="dt" aria-label="打卡日期" value="'+d+'" min="'+Y+'-01-01" max="'+lastDay()+'"><button type="button" id="nx" aria-label="後一天"'+(d>=lastDay()?' disabled':'')+'>›</button><b>'+(n?'第'+n+'天':'')+' 週'+wk+'</b></div>'+
-  (old?'<p class="hint">這一天已經打過卡，修改後再按一次就會更新。</p>':'')+
+  (old?'<p class="hint">這一天已經打過卡，修改後再按一次就會更新。'+(F.kept?'已填寫的代禱和亮光不會顯示在這裡，留空就會保留，新寫的亮光會接在後面。':'')+'</p>':'')+
   '<div class="seg"><button type="button" data-m="day" aria-pressed="'+(S.mode==='day')+'">照每天進度</button><button type="button" data-m="book" aria-pressed="'+(S.mode==='book')+'">自選書卷</button></div><div id="sel"></div>'+
   '<fieldset><legend>完成狀況</legend><div class="opts">'+BOOT.status.map(function(s){return'<label><input type="radio" name="s" value="'+esc(s)+'"'+(F.s===s?' checked':'')+'>'+esc(s)+'</label>'}).join('')+'</div><input type="text" id="sn" maxlength="200" placeholder="請說明" aria-label="其他完成狀況說明" value="'+esc(F.sNote)+'"><p class="hint" style="margin:10px 0 0">選「完成」的經文才會算進讀經進度。</p></fieldset>'+
   '<fieldset><legend>是否需要代禱或同伴關心？</legend><div class="opts">'+BOOT.care.map(function(s){return'<label><input type="checkbox" name="c" value="'+esc(s)+'"'+(F.care.indexOf(s)>=0?' checked':'')+'>'+esc(s)+'</label>'}).join('')+'</div><input type="text" id="cn" maxlength="500" placeholder="想說的內容，只有管理同工看得到" aria-label="代禱或關心說明" value="'+esc(F.cNote)+'"></fieldset>'+
@@ -295,7 +314,9 @@ function mine(){
   $$('[data-d]',main).forEach(function(b){b.onclick=function(){open(b.dataset.d)}});
   if($('#more'))$('#more').onclick=function(){S.more=1;var y=scrollY;mine();scrollTo(0,y)};
   $('#rs').onclick=function(){var b=this;busy(b,true,'儲存中…');api('setRemind',S.key,$('#ro').checked,+$('#rh').value).then(function(r){S.me.remind=r.remind;S.me.hour=r.hour;busy(b,false);say(r.remind?'提醒已儲存。':'已停止每日提醒。',true)}).catch(function(e){busy(b,false);fail(e)})};
-  api('myNotes',S.key).then(function(l){var x=$('#notes');if(x)x.innerHTML=l.length?'<ul class="list">'+l.map(function(r){return'<li class="note"><small>'+md(r.d)+'　'+esc([r.otText,r.ntText].filter(Boolean).join('、'))+'</small><p>'+esc(r.note)+'</p></li>'}).join('')+'</ul>':'<p class="hint">打卡時寫下的經節和亮光會出現在這裡。</p>'}).catch(fail);
+  if(S.me.lite){$('#notes').innerHTML='<p>為了保護隱私，從信箱裡的專屬連結進入，才會顯示您寫過的亮光和代禱。</p><button class="btn" id="sl">寄專屬連結給我</button>';
+    $('#sl').onclick=function(){var b=this;busy(b,true,'寄送中…');api('sendLink',S.key).then(function(r){busy(b,false);say('專屬連結已寄到 '+r.email+'。找不到時也看看垃圾郵件匣。',true)}).catch(function(e){busy(b,false);fail(e)})}}
+  else api('myNotes',S.key).then(function(l){var x=$('#notes');if(x)x.innerHTML=l.length?'<ul class="list">'+l.map(function(r){return'<li class="note"><small>'+md(r.d)+'　'+esc([r.otText,r.ntText].filter(Boolean).join('、'))+'</small><p>'+esc(r.note)+'</p></li>'}).join('')+'</ul>':'<p class="hint">打卡時寫下的經節和亮光會出現在這裡。</p>'}).catch(fail);
 }
 
 /* 全體 */
@@ -322,7 +343,7 @@ function all(){
 $('#title').textContent=BOOT.title;
 $$('#nav button').forEach(function(b){b.onclick=function(){b.dataset.v==='check'?open(lastDay()):go(b.dataset.v)}});
 $('#share').onclick=function(){var t=BOOT.url+'?openExternalBrowser=1';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say('網站網址已複製，可以貼給其他聖徒。',true)}).catch(function(){say('網站網址：'+t,true)})};
-$('#out').onclick=function(){store('');S.key='';S.me=null;S.rec={};BOOT.key='';BOOT.social=null;join();say('已登出這個裝置。要再次使用，請'+(BOOT.login.length?'用綁定的帳號登入，或':'')+'打開信箱裡的專屬連結。',true)};
+$('#out').onclick=function(){store('');S.key='';S.me=null;S.rec={};BOOT.key='';BOOT.social=null;join();say('已登出這個裝置。要再次使用，輸入姓名或 Email 就能進入。',true)};
 function boot(q){return api('boot',q).then(function(b){for(var k in b)BOOT[k]=b[k];BOOT.loaded=1})}
 function start(){
 S.key=BOOT.key||(BOOT.social&&BOOT.social.mode==='new'?'':store());
