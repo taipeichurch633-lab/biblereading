@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf0ee;--page:#fff;--ink:#182624;--soft:#56706c;--line:#c8d5d1;--ot:#12443f;--nt:#a8243b;--gilt:#b57f14;--ot-t:#dbe9e6;--nt-t:#f7e1e5;
+--serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 72px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:18px 0 14px}
+header h1{font:700 21px/1.3 var(--serif);margin:0}
+nav{display:flex;gap:20px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 0;color:var(--soft);font-weight:500}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+h2{font:700 19px/1.4 var(--sans);margin:36px 0 12px}
+p{margin:0 0 12px}
+.hint{color:var(--soft);font-size:15px}
+.btn{background:var(--ot);color:#fff;border:0;border-radius:4px;padding:13px 26px;font-weight:700;min-height:48px}
+.btn:disabled{opacity:.55;cursor:default}
+.link{background:none;border:0;padding:6px 0;color:var(--ot);text-decoration:underline;text-underline-offset:3px}
+input[type=text],input[type=email],input[type=date],select,textarea{width:100%;background:#fff;border:1px solid #8ba39e;border-radius:4px;padding:11px 12px;min-height:48px;font-size:17px}
+textarea{min-height:120px;resize:vertical;line-height:1.7}
+label.f{display:block;font-weight:500;margin:0 0 16px}
+label.f>*{margin-top:4px;font-weight:400}
+.msg{border-left:4px solid var(--nt);background:var(--nt-t);padding:10px 14px;margin:16px 0}
+.msg.ok{border-color:var(--ot);background:var(--ot-t)}
+
+/* 日期 */
+.date{display:flex;align-items:center;gap:8px;margin:6px 0 16px}
+.date button{width:48px;height:48px;flex:none;border:1px solid #8ba39e;background:#fff;border-radius:4px;font-size:22px;line-height:1}
+.date button:disabled{opacity:.35}
+.date input{flex:1;min-width:0;max-width:210px}
+.date b{margin-left:auto;font:700 20px var(--serif);white-space:nowrap}
+.seg{display:flex;margin-bottom:16px;border:1px solid var(--ot);border-radius:4px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:11px 6px;min-height:46px;color:var(--ot);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ot);color:#fff}
+
+/* 攤開的書 */
+.book{display:grid;grid-template-columns:1fr 1fr;background:var(--page);border:1px solid var(--line);border-bottom:5px double #a9bdb8;position:relative}
+.book::before{content:"";position:absolute;inset:0 50% 0 auto;width:34px;transform:translateX(50%);background:linear-gradient(90deg,transparent,rgba(24,38,36,.10) 48%,rgba(24,38,36,.17) 50%,rgba(24,38,36,.10) 52%,transparent);pointer-events:none}
+.leaf{background:none;border:0;text-align:left;padding:22px 20px 26px;min-height:270px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;--c:var(--ot)}
+.leaf.nt{--c:var(--nt)}
+.leaf:focus-visible{outline-offset:-4px}
+.leaf .t{position:absolute;top:18px;left:20px;color:var(--c);font-weight:700}
+.leaf .rib{position:absolute;top:-1px;right:24px;width:34px;height:42px;background:var(--c);opacity:.28;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 12px),0 100%);transition:height .28s ease,opacity .2s;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:17px}
+.leaf[aria-pressed=true] .rib{height:112px;opacity:1}
+.leaf .rib svg{width:20px;opacity:0}
+.leaf[aria-pressed=true] .rib svg{opacity:1}
+.leaf .v{font:700 clamp(23px,6.3vw,36px)/1.42 var(--serif)}
+.leaf .v span{display:block}
+.leaf .v i{font-style:normal;display:inline-block;white-space:nowrap}
+.leaf .s{color:var(--soft);font-size:15px;margin-top:10px}
+.rest{background:#fff;border:1px solid var(--line);padding:26px 20px}
+
+/* 自選 */
+.pick{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);padding:16px;margin-bottom:14px;--c:var(--ot);--t:var(--ot-t)}
+.pick.nt{--c:var(--nt);--t:var(--nt-t)}
+.pick h3{margin:0 0 8px;font-size:17px;color:var(--c)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;margin-top:12px;max-height:330px;overflow:auto;padding:3px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:4px;text-align:left;padding:8px 10px;line-height:1.4}
+.chip small{display:block;color:var(--soft);font-size:13px}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.chip[aria-pressed=true] small{color:#fff}
+.chosen{margin:14px 0 0}
+.chosen button{border:0;background:var(--ot-t);border-radius:4px;padding:7px 10px;margin:0 6px 6px 0}
+.chosen button.nt{background:var(--nt-t)}
+
+/* 選項 */
+fieldset{border:0;margin:34px 0 0;padding:0;min-width:0}
+legend{font-weight:700;font-size:19px;padding:0;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.opts label{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:4px;padding:11px 14px;min-height:50px;cursor:pointer}
+.opts label:has(:checked){border-color:var(--ot);box-shadow:inset 0 0 0 1px var(--ot)}
+.opts input{width:20px;height:20px;accent-color:var(--ot);flex:none;margin:0}
+fieldset input[type=text]{margin-top:8px}
+.save{margin-top:28px}
+
+/* 進度 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.meter b{font:700 34px/1.2 var(--serif)}
+.meter.nt{color:var(--nt)}.meter.ot{color:var(--ot)}
+.bar{height:10px;background:#d3dedb;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ot)}
+.bar.nt i{background:var(--nt)}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px 20px}
+.mon h3{font-size:15px;margin:0 0 5px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.days button{aspect-ratio:1;border:0;padding:0;font-size:10px;line-height:1;color:var(--soft);background:linear-gradient(90deg,var(--l,#fff) 50%,var(--r,#fff) 50%);min-width:0}
+.days button.a{--l:var(--ot)}.days button.b{--r:var(--nt)}
+.days button.h{--l:#a9c7c1;color:var(--ink)}.days button.g{--r:#e6aab4;color:var(--ink)}
+.days button.a.b{color:#fff}
+.days button.a:not(.b),.days button.b:not(.a){color:transparent}
+.days button.now{box-shadow:0 0 0 2px var(--gilt)}
+.days button:disabled{opacity:.5;cursor:default}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft);margin:14px 0 0}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line)}
+a{color:var(--ot)}
+.list li+li{border-top:1px solid var(--line)}
+.list li>button{display:flex;gap:14px;width:100%;text-align:left;background:none;border:0;padding:12px 14px;align-items:baseline}
+.list small{color:var(--soft);white-space:nowrap}
+.note{padding:14px}.note p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.set label{display:flex;align-items:center;gap:8px}.set select{width:auto}
+.set input{width:20px;height:20px;accent-color:var(--ot)}
+
+/* 社群登入 */
+.soc{display:grid;gap:10px;margin:18px 0 8px;max-width:420px}
+.soc a{display:flex;align-items:center;justify-content:center;min-height:50px;padding:10px 16px;border-radius:4px;border:1px solid #747775;background:#fff;color:#1f1f1f;font-weight:700;text-decoration:none}
+.soc a.LINE{background:#06703a;border-color:#06703a;color:#fff}
+.soc a.FACEBOOK{background:#0b5fcc;border-color:#0b5fcc;color:#fff}
+.acct{display:flex;justify-content:space-between;gap:12px;padding:12px 14px}
+
+/* 全體 */
+.lead{font:700 clamp(22px,5.4vw,30px)/1.5 var(--serif);margin:14px 0 4px}
+.stack{display:flex;height:26px;background:#d3dedb}
+.stack i{display:block}
+.cols{display:flex;align-items:flex-end;gap:4px;height:130px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--soft);min-width:0}
+.cols i{display:block;background:var(--ot);min-height:2px;margin:2px 0}
+.tools{display:flex;gap:10px;margin-bottom:10px}.tools select{width:auto}
+.person{display:grid;grid-template-columns:minmax(84px,1fr) 2fr;gap:4px 16px;padding:12px 14px;align-items:center}
+.person>div:first-child{overflow-wrap:anywhere}
+.person small{display:block}
+.pr{display:grid;grid-template-columns:36px 1fr 74px;gap:8px;align-items:center;font-size:13px;line-height:1.5}
+.pr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;align-items:center;color:var(--soft)}
+@media(max-width:430px){header{padding-bottom:6px}.leaf{padding:20px 14px 22px;min-height:250px}.leaf .t{left:14px}.leaf .rib{right:16px;width:30px}.date input{padding:11px 8px}.date b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1 id="title"></h1>
+    <nav id="nav" hidden><button data-v="check">打卡</button><button data-v="mine">我的進度</button><button data-v="all">全體</button></nav>
+  </header>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <main id="main"><p class="hint">載入中…</p></main>
+  <footer id="foot" hidden><span id="who"></span><button class="link" id="share">複製網站網址</button><button class="link" id="out">換人使用</button></footer>
+</div>
+<script>var BOOT = <?!= boot ?>;</script>
+<script>
+(function(){
+'use strict';
+var P=BOOT.plan, N=P.length, Y=BOOT.year, $=function(s,r){return(r||document).querySelector(s)}, $$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
+var main=$('#main');
+var NAMES=[{'創':'創世記','出':'出埃及記','利':'利未記','民':'民數記','申':'申命記','書':'約書亞記','士':'士師記','得':'路得記','撒上':'撒母耳記上','撒下':'撒母耳記下','王上':'列王紀上','王下':'列王紀下','代上':'歷代志上','代下':'歷代志下','拉':'以斯拉記','尼':'尼希米記','斯':'以斯帖記','伯':'約伯記','詩':'詩篇','箴':'箴言','傳':'傳道書','歌':'雅歌','賽':'以賽亞書','耶':'耶利米書','哀':'耶利米哀歌','結':'以西結書','但':'但以理書','何':'何西阿書','珥':'約珥書','摩':'阿摩司書','俄':'俄巴底亞書','拿':'約拿書','彌':'彌迦書','鴻':'那鴻書','哈':'哈巴谷書','番':'西番雅書','該':'哈該書','亞':'撒迦利亞書','瑪':'瑪拉基書'},
+{'太':'馬太福音','可':'馬可福音','路':'路加福音','約':'約翰福音','徒':'使徒行傳','羅':'羅馬書','林前':'哥林多前書','林後':'哥林多後書','加':'加拉太書','弗':'以弗所書','腓':'腓立比書','西':'歌羅西書','帖前':'帖撒羅尼迦前書','帖後':'帖撒羅尼迦後書','提前':'提摩太前書','提後':'提摩太後書','多':'提多書','門':'腓利門書','來':'希伯來書','雅':'雅各書','彼前':'彼得前書','彼後':'彼得後書','約壹':'約翰壹書','約貳':'約翰貳書','約參':'約翰參書','猶':'猶大書','啟':'啟示錄'}];
+var KT=['舊約','新約'],KC=['ot','nt'];
+// 把「王上二一1～王下一18」拆成 [[王上,二一1～],[王下,一18]]
+function parts(s){var o=[];s.replace(/([^○一二三四五六七八九十0-9～]+)([○一二三四五六七八九十0-9～]+)/g,function(_,b,r){o.push([b,r])});return o}
+var BOOKS=[0,1].map(function(k){var m={};P.forEach(function(r,i){parts(r[k]).forEach(function(p){(m[p[0]]=m[p[0]]||[]).push(i+1)})});return m});
+
+var S={key:'',me:null,rec:{},date:'',mode:'day',view:'check',ot:{},nt:{},book:['',''],done:[{},{}],part:[{},{}]};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function utc(d){return Date.parse(d+'T00:00:00Z')}
+function iso(ms){return new Date(ms).toISOString().slice(0,10)}
+function dayOf(d){var n=Math.round((utc(d)-Date.UTC(Y,0,1))/864e5)+1;return n>=1&&n<=N?n:0}
+function dateOf(n){return iso(Date.UTC(Y,0,n))}
+function md(d){return+d.slice(5,7)+'月'+ +d.slice(8)+'日'}
+function keys(o){return Object.keys(o).map(Number).sort(function(a,b){return a-b})}
+function lastDay(){return BOOT.today>Y+'-12-31'?Y+'-12-31':BOOT.today}
+function store(k){try{if(k===undefined)return localStorage.getItem('reading2027')||'';k?localStorage.setItem('reading2027',k):localStorage.removeItem('reading2027')}catch(e){return''}}
+function api(fn){var a=[].slice.call(arguments,1);return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(no);r[fn].apply(r,a)})}
+function say(t,ok){$('#msg').innerHTML=t?'<div class="msg'+(ok?' ok':'')+'">'+esc(t)+'</div>':'';if(t)$('#msg').scrollIntoView({block:'nearest'})}
+function fail(e){var m=String(e&&e.message||e).replace(/^(Uncaught )?(Error|Exception): ?/,'');if(m.indexOf('LOGIN')>=0){store('');S.key='';join();say('這個裝置的登入已失效。請輸入登記過的 Email，我們會把專屬連結寄給您。');return}say(m||'連線中斷，請再試一次。')}
+function busy(b,on,t){b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=t}else b.textContent=b.dataset.t}
+
+function take(d){
+  BOOT.today=d.today;S.me=d.me;S.linked=d.linked;S.bind=d.bind;S.rec={};S.done=[{},{}];S.part=[{},{}];
+  d.records.forEach(function(r){S.rec[r.d]=r;[r.ot,r.nt].forEach(function(l,k){l.forEach(function(n){(r.s==='完成'?S.done:S.part)[k][n]=1})})});
+  $('#nav').hidden=$('#foot').hidden=false;$('#who').textContent=S.me.name;
+}
+function go(v){S.view=v;say('');$$('#nav button').forEach(function(b){b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});({check:check,mine:mine,all:all})[v]();scrollTo(0,0)}
+
+/* 登記 */
+function hourOpts(h){return BOOT.hours.map(function(x){return'<option value="'+x+'"'+(x===h?' selected':'')+'>'+(x<12?'早上 '+x:x===12?'中午 12':'晚上 '+(x-12))+' 點</option>'}).join('')}
+function join(){
+  $('#nav').hidden=$('#foot').hidden=true;
+  var n=dayOf(lastDay()),X=BOOT.social&&BOOT.social.mode==='new'?BOOT.social:null,L=BOOT.login;
+  main.innerHTML=(X?'<p class="lead">用 '+esc(X.label)+' 登入成功</p><p>第一次使用，請確認姓名和 Email。下次用 '+esc(X.label)+' 登入就會自動帶入。</p>':
+  '<p class="lead">'+(n?'今天讀到第 '+n+' 天':'一年讀經一遍')+'</p>'+(L.length?'<p>用平常的帳號登入，第一次只要確認姓名和 Email。</p><div class="soc">'+L.map(function(x){return'<a class="'+x.p+'" href="'+esc(x.url)+'" target="_top">使用 '+x.label+' 登入</a>'}).join('')+'</div>'+inApp(L)+'<h2>或用 Email 登記</h2>':'')+
+  '<p>'+(L.length?'':'先登記一次，之後打開就能打卡。')+'已經登記過的，輸入同一個 Email，專屬連結會寄到信箱。</p>')+
+  '<form id="jf" novalidate><label class="f">姓名<input type="text" id="jn" maxlength="30" autocomplete="name" value="'+esc(X?X.name:'')+'"></label><label class="f">Email<input type="email" id="je" maxlength="120" autocomplete="email" value="'+esc(X?X.email:'')+'"></label>'+
+  (X&&!X.email?'<p class="hint">'+esc(X.label)+' 沒有提供 Email，請自行填寫。</p>':'')+
+  (BOOT.needCode?'<label class="f">通關碼<input type="text" id="jc" autocomplete="off"></label>':'')+
+  '<div class="set" style="margin-bottom:22px"><label><input type="checkbox" id="jr" checked>每天寄 Email 提醒我</label><select id="jh" aria-label="提醒時間">'+hourOpts(7)+'</select></div>'+
+  '<p class="hint">登記後，其他已登記的會友看得到您的姓名與讀經進度。Email、代禱內容與亮光只有您和管理同工看得到。</p><button class="btn">登記並開始打卡</button></form>';
+  $('#jf').onsubmit=function(ev){ev.preventDefault();say('');var b=$('.btn',this);
+    if(!$('#jn').value.trim())return say('請填寫姓名。');
+    busy(b,true,'登記中…');
+    api('register',$('#jn').value,$('#je').value,$('#jr').checked,+$('#jh').value,BOOT.needCode?$('#jc').value:'',X?X.ticket:'').then(function(d){
+      if(d.sent){busy(b,false);return say('這個 Email 已經登記過，專屬連結已寄出。請到信箱打開連結，找不到時也看看垃圾郵件匣。'+(X?'打開後，到「我的進度」最下方就能綁定 '+X.label+'。':''),true)}
+      BOOT.social=null;S.key=d.key;store(d.key);take(d);open(lastDay(),'check')}).catch(function(e){busy(b,false);fail(e)})}
+}
+// Google 不允許在 App 內建瀏覽器登入
+function inApp(L){var u=navigator.userAgent,ln=/ Line\//i.test(u);if(!ln&&!/FBAN|FBAV|Instagram/.test(u)||!L.some(function(x){return x.p==='GOOGLE'}))return'';
+  return'<p class="hint">Google 不能在 App 內建的瀏覽器登入。'+(ln?'<a href="'+esc(BOOT.url)+'?openExternalBrowser=1" target="_top">改用手機瀏覽器開啟</a>':'請從右上角選單選「用瀏覽器開啟」。')+'</p>'}
+function confirmBind(){
+  var X=BOOT.social;$$('#nav button').forEach(function(b){b.removeAttribute('aria-current')});S.view='bind';
+  main.innerHTML='<p class="lead">綁定 '+esc(X.label)+' 帳號</p><p>要把 '+esc(X.label)+'「'+esc(X.name||X.email)+'」綁定到會友「'+esc(S.me.name)+'」嗎？綁定後，用 '+esc(X.label)+' 登入就能直接打卡。</p><button class="btn" id="by">綁定</button> <button class="link" id="bn" style="margin-left:14px">先不要</button>';
+  $('#by').onclick=function(){var b=this;busy(b,true,'綁定中…');api('bindAccount',S.key,X.ticket).then(function(d){BOOT.social=null;take(d);S.date=lastDay();go('mine');say('已綁定 '+X.label+'，下次可以直接用它登入。',true)}).catch(function(e){busy(b,false);fail(e)})};
+  $('#bn').onclick=function(){BOOT.social=null;open(lastDay())};
+}
+
+/* 打卡 */
+var F={};
+function blank(){return{s:'',sNote:'',care:[BOOT.careNone],cNote:'',note:''}}
+function preset(){var n=dayOf(S.date);S.ot={};S.nt={};if(n){S.ot[n]=1;S.nt[n]=1}}
+function open(d,v){
+  S.date=d;F=blank();S.mode='day';preset();
+  var r=S.rec[d];
+  if(!r)return go(v||'check');
+  S.view='check';main.innerHTML='<p class="hint">載入 '+md(d)+' 的紀錄…</p>';
+  api('getRecord',S.key,d).then(function(x){if(S.date!==d)return;
+    if(x){F={s:x.s,sNote:x.sNote,care:x.care.length?x.care:[BOOT.careNone],cNote:x.cNote,note:x.note};S.ot={};S.nt={};x.ot.forEach(function(n){S.ot[n]=1});x.nt.forEach(function(n){S.nt[n]=1});
+      var n=dayOf(d);if(x.ot.concat(x.nt).some(function(q){return q!==n}))S.mode='book';
+      if(x.s==='今日休息'||!x.ot.length&&!x.nt.length)preset()}
+    go('check')}).catch(fail)
+}
+function keep(){if(!$('#cf'))return;var s=$('[name=s]:checked');F.s=s?s.value:'';F.sNote=$('#sn').value;F.care=$$('[name=c]:checked').map(function(i){return i.value});F.cNote=$('#cn').value;F.note=$('#note').value}
+function check(){
+  var d=S.date,n=dayOf(d),wk='日一二三四五六'[new Date(utc(d)).getUTCDay()],old=S.rec[d];
+  main.innerHTML='<form id="cf" novalidate><div class="date"><button type="button" id="pv" aria-label="前一天"'+(d<=Y+'-01-01'?' disabled':'')+'>‹</button><input type="date" id="dt" aria-label="打卡日期" value="'+d+'" min="'+Y+'-01-01" max="'+lastDay()+'"><button type="button" id="nx" aria-label="後一天"'+(d>=lastDay()?' disabled':'')+'>›</button><b>'+(n?'第'+n+'天':'')+' 週'+wk+'</b></div>'+
+  (old?'<p class="hint">這一天已經打過卡，修改後再按一次就會更新。</p>':'')+
+  '<div class="seg"><button type="button" data-m="day" aria-pressed="'+(S.mode==='day')+'">照每天進度</button><button type="button" data-m="book" aria-pressed="'+(S.mode==='book')+'">自選書卷</button></div><div id="sel"></div>'+
+  '<fieldset><legend>完成狀況</legend><div class="opts">'+BOOT.status.map(function(s){return'<label><input type="radio" name="s" value="'+esc(s)+'"'+(F.s===s?' checked':'')+'>'+esc(s)+'</label>'}).join('')+'</div><input type="text" id="sn" maxlength="200" placeholder="請說明" aria-label="其他完成狀況說明" value="'+esc(F.sNote)+'"><p class="hint" style="margin:10px 0 0">選「完成」的經文才會算進讀經進度。</p></fieldset>'+
+  '<fieldset><legend>是否需要代禱或同伴關心？</legend><div class="opts">'+BOOT.care.map(function(s){return'<label><input type="checkbox" name="c" value="'+esc(s)+'"'+(F.care.indexOf(s)>=0?' checked':'')+'>'+esc(s)+'</label>'}).join('')+'</div><input type="text" id="cn" maxlength="500" placeholder="想說的內容，只有管理同工看得到" aria-label="代禱或關心說明" value="'+esc(F.cNote)+'"></fieldset>'+
+  '<fieldset><legend><label for="note">今天摸著的經節或亮光</label></legend><textarea id="note" maxlength="3000">'+esc(F.note)+'</textarea></fieldset>'+
+  '<button class="btn save">'+(old?'更新打卡':'完成打卡')+'</button></form>';
+  $('#dt').onchange=function(){if(this.value&&this.value>=this.min&&this.value<=this.max)open(this.value);else{this.value=S.date;say('請選 '+Y+' 年 1 月 1 日到今天之間的日期。')}};
+  $('#pv').onclick=function(){open(iso(utc(d)-864e5))};$('#nx').onclick=function(){open(iso(utc(d)+864e5))};
+  $$('.seg button').forEach(function(b){b.onclick=function(){if(S.mode===b.dataset.m)return;keep();S.mode=b.dataset.m;if(S.mode==='day')preset();else{var o=keys(S.ot),t=keys(S.nt);if(o.concat(t).every(function(q){return q===n})&&!old){S.ot={};S.nt={}}}check()}});
+  $$('[name=c]').forEach(function(i){i.onchange=function(){if(i.checked)$$('[name=c]').forEach(function(j){if((i.value===BOOT.careNone)!==(j.value===BOOT.careNone))j.checked=false});sync()}});
+  $$('[name=s]').forEach(function(i){i.onchange=sync});
+  function sync(){var s=$('[name=s]:checked');$('#sn').hidden=!(s&&s.value==='其他');$('#cn').hidden=!$$('[name=c]:checked').some(function(i){return i.value!==BOOT.careNone});$('#sel').style.opacity=s&&s.value==='今日休息'?.45:1}
+  sync();sel();
+  $('#cf').onsubmit=function(ev){ev.preventDefault();save()};
+}
+function big(s){return parts(s).map(function(p){var k=NAMES[0][p[0]]||NAMES[1][p[0]];return'<span>'+k+'</span><span>'+p[1].replace(/[^～]+～?/g,'<i>$&</i>')+'</span>'}).join('')}
+var TICK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 11l5 5 9-12"/></svg>';
+function sel(){
+  var box=$('#sel'),n=dayOf(S.date),sets=[S.ot,S.nt];
+  if(S.mode==='day'){
+    if(!n){box.innerHTML='<div class="rest">全年進度到 12 月 30 日讀完，今天沒有新的經文。要補讀的話，請選「自選書卷」。</div>';return}
+    box.innerHTML='<div class="book">'+[0,1].map(function(k){var on=!!sets[k][n];return'<button type="button" class="leaf '+KC[k]+'" data-k="'+k+'" aria-pressed="'+on+'"><span class="t">'+KT[k]+'</span><span class="rib">'+TICK+'</span><span class="v">'+big(P[n-1][k])+'</span><span class="s">'+(S.done[k][n]?'已讀完':on?'列入這次打卡':'不列入，點一下加回')+'</span></button>'}).join('')+'</div>';
+    $$('.leaf',box).forEach(function(b){b.onclick=function(){var k=+b.dataset.k;if(sets[k][n])delete sets[k][n];else sets[k][n]=1;sel();$$('.leaf')[k].focus({preventScroll:true})}});
+    return}
+  box.innerHTML=[0,1].map(function(k){
+    return'<div class="pick '+KC[k]+'"><h3>'+KT[k]+'</h3><select data-k="'+k+'" aria-label="選擇'+KT[k]+'書卷"><option value="">選擇書卷</option>'+Object.keys(NAMES[k]).map(function(b){var l=BOOKS[k][b],c=l.filter(function(x){return S.done[k][x]}).length;return'<option value="'+b+'"'+(S.book[k]===b?' selected':'')+'>'+NAMES[k][b]+(c?'（已讀 '+c+'/'+l.length+'）':'')+'</option>'}).join('')+'</select>'+
+    (S.book[k]?'<div class="chips">'+BOOKS[k][S.book[k]].map(function(x){return'<button type="button" class="chip" data-k="'+k+'" data-n="'+x+'" aria-pressed="'+!!sets[k][x]+'">'+P[x-1][k]+'<small>第'+x+'天'+(S.done[k][x]?'，已讀完':'')+'</small></button>'}).join('')+'</div>':'')+'</div>'}).join('')+
+    '<div class="chosen">'+([0,1].map(function(k){return keys(sets[k]).map(function(x){return'<button type="button" class="'+KC[k]+'" data-k="'+k+'" data-x="'+x+'" aria-label="移除 '+P[x-1][k]+'">'+P[x-1][k]+' ✕</button>'}).join('')}).join('')||'<span class="hint">還沒有選經文。選好書卷後，點選讀過的範圍，可以選多段。</span>')+'</div>';
+  $$('select',box).forEach(function(s){s.onchange=function(){S.book[+s.dataset.k]=s.value;sel()}});
+  $$('.chip,.chosen button',box).forEach(function(b){b.onclick=function(){var t=sets[+b.dataset.k],x=b.dataset.n||b.dataset.x,c=b.closest('.chips'),y=c&&c.scrollTop;if(t[x])delete t[x];else t[x]=1;sel();if(c){var q=$('.chip[data-k="'+b.dataset.k+'"][data-n="'+x+'"]');q.parentNode.scrollTop=y;q.focus({preventScroll:true})}}});
+}
+function save(){
+  keep();say('');
+  if(!F.s)return say('請選擇完成狀況。');
+  var r={d:S.date,s:F.s,sNote:F.sNote,care:F.care,cNote:F.cNote,note:F.note,ot:keys(S.ot),nt:keys(S.nt)},b=$('.save');
+  busy(b,true,'儲存中…');
+  api('saveRecord',S.key,r).then(function(d){take(d);var t=md(S.date)+'打卡完成。已讀完舊約 '+keys(S.done[0]).length+' 段、新約 '+keys(S.done[1]).length+' 段。';go('mine');say(t,true)}).catch(function(e){busy(b,false);fail(e)})
+}
+
+/* 我的進度 */
+function pct(a){return a?Math.max(.1,Math.round(a/N*1000)/10):0}
+function mine(){
+  var now=lastDay(),tn=Math.round((utc(now)-Date.UTC(Y,0,1))/864e5)+1,c=[0,1].map(function(k){return keys(S.done[k]).length});
+  var miss=[];for(var n=1;n<=Math.min(tn,N);n++){var m=[0,1].filter(function(k){return!S.done[k][n]});if(m.length)miss.push([n,m])}
+  var h='<div class="two" style="margin-top:14px">'+[0,1].map(function(k){return'<div class="meter '+KC[k]+'">'+KT[k]+'<br><b>'+pct(c[k])+'%</b><div class="bar '+KC[k]+'"><i style="width:'+pct(c[k])+'%"></i></div><span class="hint">'+c[k]+' / '+N+' 段</span></div>'}).join('')+'</div><h2>全年進度</h2><div class="year">';
+  for(var mo=0;mo<12;mo++){h+='<div class="mon"><h3>'+(mo+1)+' 月</h3><div class="days">';var L=new Date(Date.UTC(Y,mo+1,0)).getUTCDate(),f=new Date(Date.UTC(Y,mo,1)).getUTCDay();
+    for(var i=1;i<=L;i++){var d=iso(Date.UTC(Y,mo,i)),q=dayOf(d),cl=[];if(q){S.done[0][q]?cl.push('a'):S.part[0][q]&&cl.push('h');S.done[1][q]?cl.push('b'):S.part[1][q]&&cl.push('g')}if(d===BOOT.today)cl.push('now');
+      var tip=md(d)+(q?'，'+P[q-1].map(function(v,k){return v+(S.done[k][q]?'已讀完':'')}).join('、'):'');
+      h+='<button data-d="'+d+'" class="'+cl.join(' ')+'"'+(i===1?' style="grid-column:'+(f+1)+'"':'')+(d>now?' disabled':'')+' title="'+tip+'" aria-label="'+tip+'">'+i+'</button>'}h+='</div></div>'}
+  h+='</div><p class="key"><span><i style="background:var(--ot)"></i>舊約讀完</span><span><i style="background:var(--nt)"></i>新約讀完</span><span><i style="background:linear-gradient(90deg,#a9c7c1 50%,#e6aab4 50%)"></i>部分或補讀中</span><span>點日期可以打卡或修改</span></p>';
+  h+='<h2>還沒讀完的進度</h2>'+(miss.length?'<p class="hint">到今天共有 '+miss.length+' 天，點一下就能補打卡。</p><ul class="list">'+miss.slice(0,S.more?400:6).map(function(x){return'<li><button data-d="'+dateOf(x[0])+'"><small>'+md(dateOf(x[0]))+'</small><span>'+x[1].map(function(k){return P[x[0]-1][k]}).join('、')+'</span></button></li>'}).join('')+'</ul>'+(miss.length>6&&!S.more?'<button class="link" id="more">顯示全部 '+miss.length+' 天</button>':''):'<p>到今天的進度都讀完了。</p>');
+  h+='<h2>最近的亮光</h2><div id="notes"><p class="hint">載入中…</p></div><h2 id="remind">每日提醒</h2><div class="set"><label><input type="checkbox" id="ro"'+(S.me.remind?' checked':'')+'>寄 Email 提醒我</label><select id="rh" aria-label="提醒時間">'+hourOpts(S.me.hour)+'</select><button class="btn" id="rs">儲存提醒</button></div><p class="hint" style="margin-top:10px">寄到 '+esc(S.me.email)+'。當天已經打卡就不會寄。</p>';
+  if(S.bind.length||S.linked.length)h+='<h2>登入方式</h2><ul class="list">'+S.linked.map(function(l){return'<li class="acct"><span>'+esc(l)+'</span><span class="hint">已綁定</span></li>'}).join('')+S.bind.filter(function(x){return S.linked.indexOf(x.label)<0}).map(function(x){return'<li class="acct"><span>'+x.label+'</span><a href="'+esc(x.url)+'" target="_top">綁定 '+x.label+'</a></li>'}).join('')+'</ul>'+inApp(S.bind);
+  main.innerHTML=h;
+  $$('[data-d]',main).forEach(function(b){b.onclick=function(){open(b.dataset.d)}});
+  if($('#more'))$('#more').onclick=function(){S.more=1;var y=scrollY;mine();scrollTo(0,y)};
+  $('#rs').onclick=function(){var b=this;busy(b,true,'儲存中…');api('setRemind',S.key,$('#ro').checked,+$('#rh').value).then(function(r){S.me.remind=r.remind;S.me.hour=r.hour;busy(b,false);say(r.remind?'提醒已儲存。':'已停止每日提醒。',true)}).catch(function(e){busy(b,false);fail(e)})};
+  api('myNotes',S.key).then(function(l){var x=$('#notes');if(x)x.innerHTML=l.length?'<ul class="list">'+l.map(function(r){return'<li class="note"><small>'+md(r.d)+'　'+esc([r.otText,r.ntText].filter(Boolean).join('、'))+'</small><p>'+esc(r.note)+'</p></li>'}).join('')+'</ul>':'<p class="hint">打卡時寫下的經節和亮光會出現在這裡。</p>'}).catch(fail);
+}
+
+/* 全體 */
+var SC={'完成':'#12443f','部分完成':'#4f958a','補進度中':'#b57f14','今日休息':'#8fa5b5','其他':'#7a5c86'};
+function all(){
+  main.innerHTML='<p class="hint">載入中…</p>';
+  api('dashboard',S.key).then(function(D){
+    if(S.view!=='all')return;
+    var T=D.people.length,c=D.people.filter(function(p){return p.today}).length,sum=function(k){return D.people.reduce(function(a,p){return a+p[k]},0)},av=function(k){return Math.round(sum(k)/T/N*1000)/10};
+    var ds=[],e=utc(lastDay());for(var i=13;i>=0;i--){var d=iso(e-i*864e5);if(d>=Y+'-01-01')ds.push(d)}
+    var mx=Math.max.apply(0,ds.map(function(d){return D.daily[d]||0}).concat(1));
+    main.innerHTML='<p class="lead">今天 '+c+' 人打卡，共 '+T+' 人登記</p>'+
+    '<div class="stack">'+BOOT.status.map(function(s){var v=D.statusToday[s]||0;return v?'<i style="width:'+v/T*100+'%;background:'+SC[s]+'"></i>':''}).join('')+'</div><p class="key">'+BOOT.status.map(function(s){return'<span><i style="background:'+SC[s]+'"></i>'+s+' '+(D.statusToday[s]||0)+'</span>'}).join('')+'<span><i style="background:#d3dedb"></i>還沒打卡 '+(T-c)+'</span></p>'+
+    '<h2>全體平均進度</h2><div class="two">'+[0,1].map(function(k){var v=av(KC[k]);return'<div class="meter '+KC[k]+'">'+KT[k]+'<br><b>'+v+'%</b><div class="bar '+KC[k]+'"><i style="width:'+v+'%"></i></div></div>'}).join('')+'</div>'+
+    '<h2>最近每天打卡人數</h2><div class="cols">'+ds.map(function(d){var v=D.daily[d]||0;return'<div>'+v+'<i style="height:'+v/mx*72+'%"></i>'+ +d.slice(5,7)+'/'+ +d.slice(8)+'</div>'}).join('')+'</div>'+
+    '<h2>每個人的進度</h2><div class="tools"><input type="text" id="q" placeholder="找姓名" aria-label="找姓名"><select id="so" aria-label="排序"><option value="last">最近打卡</option><option value="sum">進度多的在前</option><option value="name">姓名</option></select></div><ul class="list" id="pl"></ul>';
+    function draw(){var q=$('#q').value.trim(),o=$('#so').value,l=D.people.filter(function(p){return p.name.indexOf(q)>=0}).sort(function(a,b){return o==='name'?a.name.localeCompare(b.name,'zh-Hant'):o==='sum'?b.ot+b.nt-a.ot-a.nt:a.last<b.last?1:a.last>b.last?-1:0});
+      $('#pl').innerHTML=l.map(function(p){return'<li class="person"><div>'+esc(p.name)+'<small>'+(p.today?'今天：'+esc(p.today):p.last?'上次 '+md(p.last):'還沒打卡')+'</small></div><div>'+[0,1].map(function(k){var v=p[KC[k]];return'<div class="pr"><span>'+KT[k]+'</span><span class="bar '+KC[k]+'"><i style="width:'+pct(v)+'%"></i></span><span>'+v+' / '+N+'</span></div>'}).join('')+'</div></li>'}).join('')||'<li class="note">找不到這個姓名。</li>'}
+    $('#q').oninput=draw;$('#so').onchange=draw;draw();
+  }).catch(fail);
+}
+
+/* 開始 */
+$('#title').textContent=BOOT.title;
+$$('#nav button').forEach(function(b){b.onclick=function(){b.dataset.v==='check'?open(lastDay()):go(b.dataset.v)}});
+$('#share').onclick=function(){var t=BOOT.url+'?openExternalBrowser=1';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){say('網站網址已複製，可以貼給其他會友。',true)}).catch(function(){say('網站網址：'+t,true)})};
+$('#out').onclick=function(){store('');S.key='';S.me=null;S.rec={};BOOT.key='';BOOT.social=null;join();say('已登出這個裝置。要再次使用，請'+(BOOT.login.length?'用綁定的帳號登入，或':'')+'打開信箱裡的專屬連結。',true)};
+S.key=BOOT.key||(BOOT.social&&BOOT.social.mode==='new'?'':store());
+if(!S.key){join();if(BOOT.social&&BOOT.social.mode==='bind')say('這個裝置還沒登入，請先登入再綁定。');else if(BOOT.socialError)say(BOOT.socialError)}
+else api('load',S.key).then(function(d){store(S.key);take(d);if(BOOT.social)return confirmBind();if(BOOT.page==='remind'){S.date=lastDay();go('mine');$('#remind').scrollIntoView()}else{open(lastDay());if(BOOT.socialError&&!BOOT.key)say(BOOT.socialError)}}).catch(fail);
+})();
+</script>
+</body>
+</html>
