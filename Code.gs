@@ -132,6 +132,7 @@ function boot_(q) {
 function doPost(e) {
   var api = {
     boot: boot_, register: register, load: load, getRecord: getRecord, myNotes: myNotes,
+    login: login, sendLink: sendLink,
     saveRecord: saveRecord, setRemind: setRemind, dashboard: dashboard, bindAccount: bindAccount
   };
   var out;
@@ -242,7 +243,9 @@ function bind_(t, uid) {
 
 /** 已登入的聖徒確認綁定社群帳號。 */
 function bindAccount(key, ticket) {
-  var u = auth_(key), t = readTicket_(ticket, 'bind');
+  var u = auth_(key);
+  if (u.lite) throw new Error('請先從信箱裡的專屬連結進入，再綁定帳號。');
+  var t = readTicket_(ticket, 'bind');
   if (t.uid !== u.id) throw new Error('登入的聖徒不同，請重新綁定一次。');
   locked_(function () { bind_(t, u.id); });
   CacheService.getScriptCache().remove('ticket_' + ticket);
@@ -250,6 +253,45 @@ function bindAccount(key, ticket) {
 }
 
 /* ───────── 給網頁呼叫的功能 ───────── */
+
+/**
+ * 用姓名或 Email 直接進入。同名的人要再輸入 Email 才分得出是誰。
+ * 姓名在「全體」頁是公開的，所以這樣進入不顯示代禱、亮光和完整 Email，也不能綁定帳號；
+ * 從信箱的專屬連結或社群帳號進入才看得到。
+ */
+function login(who, email) {
+  who = clip_(who, 120);
+  email = clip_(email, 120).toLowerCase();
+  if (!who) throw new Error('請輸入姓名或 Email。');
+  var byEmail = who.indexOf('@') >= 0;
+  var hit = users_().filter(function (u) { return byEmail ? u.email === who.toLowerCase() : norm_(u.name) === norm_(who); });
+  if (hit.length > 1) {
+    if (!email) return { needEmail: true };
+    hit = hit.filter(function (u) { return u.email === email; });
+    if (!hit.length) throw new Error('姓名和 Email 對不上，請再檢查一次。');
+  }
+  return hit.length ? enter_(hit[0]) : { none: true };
+}
+function enter_(u) {
+  u.lite = true;
+  var out = load_(u);
+  out.key = liteKey_(u.id);
+  return out;
+}
+
+/** 把專屬連結寄到本人登記的信箱。 */
+function sendLink(key) {
+  var u = auth_(key);
+  linkMail_(u);
+  return { email: mask_(u.email) };
+}
+function linkMail_(u) {
+  var cache = CacheService.getScriptCache(), ck = 'login_' + u.id;
+  if (cache.get(ck)) return;
+  if (MailApp.getRemainingDailyQuota() < 1) throw new Error('今天的寄信額度已用完，請明天再試，或使用先前信件裡的專屬連結。');
+  mail_(u, '您的讀經打卡專屬連結', '<p>請用下面的按鈕回到您的打卡頁。</p>' + button_('開啟我的打卡頁', link_(u)));
+  cache.put(ck, '1', 300);
+}
 
 function register(name, email, remind, hour, code, ticket) {
   name = clip_(name, 30);
@@ -281,13 +323,9 @@ function register(name, email, remind, hour, code, ticket) {
     return back;
   }
   if (!made.isNew) {
-    // 已登記過的 Email 不直接登入，改寄專屬連結，避免他人冒用。
-    var cache = CacheService.getScriptCache(), ck = 'login_' + u.id;
-    if (!cache.get(ck)) {
-      if (MailApp.getRemainingDailyQuota() < 1) throw new Error('今天的寄信額度已用完，請明天再試，或使用先前信件裡的專屬連結。');
-      mail_(u, '您的讀經打卡專屬連結', '<p>請用下面的按鈕回到您的打卡頁。</p>' + button_('開啟我的打卡頁', link_(u)));
-      cache.put(ck, '1', 300);
-    }
+    if (!soc) return enter_(u);
+    // 社群帳號要綁到既有的登記，必須先從信箱確認是本人。
+    linkMail_(u);
     return { sent: true };
   }
   try {
@@ -307,9 +345,9 @@ function load(key) { return load_(auth_(key)); }
 function load_(u) {
   return {
     today: today_(),
-    me: { name: u.name, email: u.email, remind: u.remind, hour: u.hour },
+    me: { name: u.name, email: u.lite ? mask_(u.email) : u.email, lite: !!u.lite, remind: u.remind, hour: u.hour },
     linked: accounts_().filter(function (a) { return a.id === u.id; }).map(function (a) { return a.p; }),
-    bind: socialLinks_(u.id),
+    bind: u.lite ? [] : socialLinks_(u.id),
     records: scan_().filter(function (r) { return r.id === u.id; })
       .map(function (r) { return { d: r.d, s: r.s, ot: r.ot, nt: r.nt }; })
   };
@@ -319,12 +357,19 @@ function load_(u) {
 function getRecord(key, date) {
   var u = auth_(key);
   var hit = scan_().filter(function (r) { return r.id === u.id && r.d === String(date); })[0];
-  return hit ? detail_(hit.row) : null;
+  if (!hit) return null;
+  var r = detail_(hit.row);
+  if (u.lite) {
+    r.kept = !!(r.note || r.cNote || r.sNote || r.care.some(function (c) { return c !== CARE_NONE; }));
+    if (r.kept) { r.note = r.cNote = r.sNote = ''; r.care = []; }
+  }
+  return r;
 }
 
 /** 最近的亮光。 */
 function myNotes(key) {
   var u = auth_(key);
+  if (u.lite) return [];
   return scan_().filter(function (r) { return r.id === u.id; })
     .sort(function (a, b) { return a.d < b.d ? 1 : -1; }).slice(0, 14)
     .map(function (r) { return detail_(r.row); }).filter(function (r) { return r.note; });
@@ -338,7 +383,10 @@ function saveRecord(key, rec) {
     Utilities.formatDate(new Date(date + 'T12:00:00Z'), 'UTC', 'yyyy-MM-dd') !== date) throw new Error('日期不正確。');
   if (date > today) throw new Error('還沒到這一天，請選今天或之前的日期。');
   if (STATUS.indexOf(rec.s) < 0) throw new Error('請選擇完成狀況。');
-  var sNote = rec.s === '其他' ? clip_(rec.sNote, 200) : '';
+  // 簡易進入時看不到原有的代禱與亮光，留空就保留，新寫的亮光接在後面。
+  var was = u.lite ? scan_().filter(function (r) { return r.id === u.id && r.d === date; })[0] : null;
+  var old = was ? detail_(was.row) : null;
+  var sNote = rec.s === '其他' ? clip_(rec.sNote, 200) || (old ? old.sNote : '') : '';
   if (rec.s === '其他' && !sNote) throw new Error('請填寫完成狀況的「其他」說明。');
 
   var ot = days_(rec.ot), nt = days_(rec.nt);
@@ -347,8 +395,9 @@ function saveRecord(key, rec) {
 
   var care = (rec.care || []).filter(function (c, i, a) { return CARE.indexOf(c) >= 0 && a.indexOf(c) === i; });
   if (care.length > 1) care = care.filter(function (c) { return c !== CARE_NONE; });
-  if (!care.length) care = [CARE_NONE];
-  var cNote = clip_(rec.cNote, 500);
+  if (!care.length) care = old && old.care.length ? old.care : [CARE_NONE];
+  var cNote = clip_(rec.cNote, 500) || (old ? old.cNote : '');
+  var note = [old ? old.note : '', clip_(rec.note, 3000)].filter(String).join('\n').slice(0, 9000);
   if (care.indexOf('其他') >= 0 && !cNote) throw new Error('請填寫代禱或關心的「其他」說明。');
   if (care[0] === CARE_NONE) cNote = '';
 
@@ -358,7 +407,7 @@ function saveRecord(key, rec) {
     var first = hit ? sh.getRange(hit.row, 14).getValue() : now;
     var verses = function (list, k) { return list.map(function (n) { return PLAN[n - 1][k]; }).join('；'); };
     var row = [u.id, date, rec.s, ot.join(','), nt.join(','), u.name, u.email, verses(ot, 0), verses(nt, 1),
-      sNote, care.join('、'), cNote, clip_(rec.note, 3000)].map(text_).concat([first, now]);
+      sNote, care.join('、'), cNote, note].map(text_).concat([first, now]);
     sh.getRange(hit ? hit.row : sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
     SpreadsheetApp.flush();
   });
@@ -448,14 +497,19 @@ function link_(u) { return siteUrl_() + '?k=' + key_(u.id) + '&openExternalBrows
 /* ───────── 內部工具（名稱結尾有底線，網頁無法直接呼叫） ───────── */
 
 function key_(id) { return id + '.' + sign_(id); }
+function liteKey_(id) { return id + '.' + sign_('lite:' + id); }
+function norm_(s) { return String(s).normalize('NFKC').replace(/\s+/g, '').toLowerCase(); }
+function mask_(e) { var p = e.split('@'); return p[0].slice(0, p[0].length > 3 ? 2 : 1) + '***@' + p[1]; }
 function sign_(s) {
   var raw = Utilities.computeHmacSha256Signature(s, PropertiesService.getScriptProperties().getProperty('SECRET'));
   return raw.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('').slice(0, 32);
 }
 function auth_(key) {
   var id = String(key || '').split('.')[0];
-  var u = id && key_(id) === String(key) ? findUser_(function (x) { return x.id === id; }) : null;
+  var lite = !!id && liteKey_(id) === String(key);
+  var u = id && (lite || key_(id) === String(key)) ? findUser_(function (x) { return x.id === id; }) : null;
   if (!u) throw new Error('LOGIN');
+  u.lite = lite;
   return u;
 }
 var ss_;
