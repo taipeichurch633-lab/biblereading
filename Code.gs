@@ -272,8 +272,9 @@ function login(who, email) {
   var byEmail = who.indexOf('@') >= 0;
   var hit = users_().filter(function (u) { return byEmail ? u.email === who.toLowerCase() : norm_(u.name) === norm_(who); });
   if (hit.length > 1) {
-    if (!email) return { needEmail: true };
-    hit = hit.filter(function (u) { return u.email === email; });
+    // 同名的用 Email 分辨；家人共用 Email 的用姓名分辨。
+    if (!email) return byEmail ? { needName: true } : { needEmail: true };
+    hit = hit.filter(function (u) { return byEmail ? norm_(u.name) === norm_(email) : u.email === email; });
     if (!hit.length) throw new Error('姓名和 Email 對不上，請再檢查一次。');
   }
   return hit.length ? enter_(hit[0]) : { none: true };
@@ -299,7 +300,7 @@ function linkMail_(u) {
   cache.put(ck, '1', 300);
 }
 
-function register(name, email, remind, hour, code, ticket) {
+function register(name, email, remind, hour, code, ticket, share) {
   name = clip_(name, 30);
   email = clip_(email, 120).toLowerCase();
   if (!name) throw new Error('請填寫姓名。');
@@ -308,7 +309,9 @@ function register(name, email, remind, hour, code, ticket) {
   if (CONFIG.JOIN_CODE && String(code || '').trim() !== CONFIG.JOIN_CODE) throw new Error('通關碼不正確，請向召會同工確認。');
 
   var made = locked_(function () {
-    var old = findUser_(function (u) { return u.email === email; });
+    // 兒童版可以和家人共用 Email：姓名不同就另外登記一位。
+    var old = findUser_(function (u) { return u.email === email && norm_(u.name) === norm_(name); }) ||
+      (share ? null : findUser_(function (u) { return u.email === email; }));
     if (old) {
       // Google 已驗證這個 Email 屬於本人，可以直接接回原來的紀錄。
       var same = !!(soc && soc.verified && soc.email === email);
