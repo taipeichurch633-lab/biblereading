@@ -127,10 +127,13 @@ a{color:var(--ot)}
 .acct{display:flex;justify-content:space-between;gap:12px;padding:12px 14px}
 
 /* 獎勵 */
-.award{position:relative;background:var(--ot);color:#fff;padding:26px 24px 24px;margin:18px 0;border:1px solid var(--ot);outline:1px solid #d9b25c;outline-offset:-9px}
-.award h2{margin:0 52px 2px 0;font:700 25px/1.4 var(--serif)}
-.award .k{color:#f0d9a0;margin:0 52px 14px 0}
-.award::after{content:"";position:absolute;top:-1px;right:26px;width:30px;height:62px;background:#d9b25c;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 11px),0 100%)}
+.award{position:relative;background:var(--ot);color:#fff;padding:0 24px 24px;margin:18px 0}
+.award .art{margin:0 -24px 20px;border-bottom:4px solid #d9b25c;overflow:hidden}
+.award .art svg{display:block;width:100%;animation:show .7s ease-out}
+@keyframes show{from{opacity:0;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.award .art svg{animation:none}}
+.award h2{margin:0 0 2px;font:700 25px/1.4 var(--serif)}
+.award .k{color:#f0d9a0;margin:0 0 14px}
 .award blockquote{margin:0 0 4px;font:600 19px/1.8 var(--serif)}
 .award cite{font-style:normal;color:#f0d9a0;font-size:15px}
 .award cite a{color:inherit;text-underline-offset:4px}
@@ -141,13 +144,20 @@ a{color:var(--ot)}
 .award .link{color:#fff}
 .award :focus-visible{outline-color:#fff}
 .wk{display:flex;gap:6px;margin:6px 0 4px}
-.wk i{flex:1;height:14px;background:#d3dedb}
-.wk i.y{background:var(--gilt)}
-.mile b{display:block}
-.mile small{white-space:normal}
-.mile li>div,.mile li>button{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 14px;width:100%}
-.mile em{font-style:normal;white-space:nowrap;color:var(--soft)}
-.mile .y em{color:#7d560a;font-weight:700}
+.wk svg{width:40px;filter:grayscale(1);opacity:.25}
+.wk svg.y{filter:none;opacity:1}
+.mile{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.mile>*{display:block;text-align:left;background:none;border:0;padding:0;color:inherit}
+.mile svg,.album svg{display:block;width:100%}
+.mile svg{margin-bottom:8px}
+.mile div svg{filter:grayscale(1);opacity:.28}
+.mile b,.mile small{display:block}
+.mile small{color:var(--soft);font-size:15px}
+h3 small{font-weight:400;color:var(--soft);margin-left:10px;font-size:15px}
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.album button{border:0;padding:0;background:none}
+.album i{aspect-ratio:3/2;border:1px dashed #a9bbb6}
+@media(min-width:700px){.mile{grid-template-columns:repeat(4,1fr)}.album{grid-template-columns:repeat(6,1fr)}}
 
 /* 全體 */
 .lead{font:700 clamp(22px,5.4vw,30px)/1.5 var(--serif);margin:14px 0 4px}
@@ -329,6 +339,56 @@ function bookNo(b){var i=Object.keys(NAMES[0]).indexOf(b);return i>=0?i+1:Object
 function chap(p){var m=p[1].match(/^[○一二三四五六七八九十]+/);return m?zh(m[0]):1}
 function links(s){return parts(s).map(function(p){var c=chap(p),b=NAMES[0][p[0]]||NAMES[1][p[0]];return'<a href="'+RV+bookNo(p[0])+'/'+c+'" target="_blank" rel="noopener">'+b+' '+c+(p[0]==='詩'?' 篇':' 章')+'</a>'}).join('、')}
 
+/* 獎勵插圖：原創向量圖，畫面 360x240。ART[0] 每天、ART[1] 每週、ART[2] 里程碑，順序和上面的經節相同 */
+var ART=(function(){
+var G='#d9b25c',Y='#f3d68a',C='#fbf3df',R='#a8243b',K='#0b2f2b',M='#2f6f66',L='#7fb0a3',B='#7a4b2a',W='#8fc1c9',O='#d9702f',T='#12443f',D='#123b45';
+function p(d,f,o){return'<path d="'+d+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+function l(d,f,w){return'<path d="'+d+'" fill="none" stroke="'+f+'" stroke-width="'+(w||4)+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+function c(x,y,r,f,o){return'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+function at(x,y,k,s,r){return'<g transform="translate('+x+' '+y+') rotate('+(r||0)+') scale('+k+')">'+s+'</g>'}
+function bg(f){return p('M0 0H360V240H0Z',f)}
+function glow(x,y,r){return c(x,y,r,Y,.14)+c(x,y,r*.7,Y,.2)+c(x,y,r*.42,Y,.3)}
+function ray(x,y,a,b,n,f,w){var s='';for(var i=0;i<n;i++){var t=i/n*6.2832;s+='M'+(x+a*Math.cos(t)).toFixed(1)+' '+(y+a*Math.sin(t)).toFixed(1)+'L'+(x+b*Math.cos(t)).toFixed(1)+' '+(y+b*Math.sin(t)).toFixed(1)}return l(s,f,w)}
+function hill(y,f){return p('M0 '+y+'C80 '+(y-34)+' 140 '+(y+12)+' 215 '+(y-12)+'S320 '+(y-26)+' 360 '+(y-4)+'V240H0Z',f)}
+function dots(a,f){return a.map(function(q){return c(q[0],q[1],q[2]||2,f||C)}).join('')}
+var ST=dots([[30,34],[70,62,1.5],[118,26],[168,48,1.5],[226,24],[262,66,1.5],[306,36,2.5],[338,80],[20,96,1.5]]);
+function leaf(x,y,r,k,f){return at(x,y,k,p('M0 0C8 -15 28 -17 42 0C28 13 8 11 0 0Z',f)+l('M4 0H32','#ffffff55',1.5),r)}
+function heart(x,y,k,f){return at(x,y,k,p('M0 70C-92 10 -86 -62 -42 -62C-18 -62 -5 -46 0 -32C5 -46 18 -62 42 -62C86 -62 92 10 0 70Z',f))}
+function book(x,y,k){return at(x,y,k,p('M-86 0V56C-52 48 -20 50 0 62C20 50 52 48 86 56V0Z',R)+p('M0 0C-18 -13 -50 -15 -79 -7V46C-50 38 -18 40 0 52Z',C)+p('M0 0C18 -13 50 -15 79 -7V46C50 38 18 40 0 52Z','#efe0bd')+l('M-64 6C-46 2 -28 4 -13 11M-64 18C-46 14 -28 16 -13 23M-64 30C-46 26 -28 28 -13 35M64 6C46 2 28 4 13 11M64 18C46 14 28 16 13 23M64 30C46 26 28 28 13 35','#b9a57c',2.5))}
+function wheat(x,y,r,k){var s=l('M0 0V-96',G,4);for(var i=0;i<5;i++)s+=at(0,-46-i*12,.5,p('M0 0C4 -22 22 -28 30 -34C32 -16 20 0 0 0Z',G)+p('M0 0C-4 -22 -22 -28 -30 -34C-32 -16 -20 0 0 0Z','#c2963f'));return at(x,y,k,s+p('M0 -100C8 -112 6 -122 0 -130C-6 -122 -8 -112 0 -100Z',G),r)}
+function bee(x,y,k,r){return at(x,y,k,p('M-4 -8C-22 -34 4 -36 4 -10ZM4 -8C8 -34 30 -26 12 -6Z','#ffffffcc')+p('M-20 0C-20 -14 20 -14 20 0S-20 14 -20 0Z',G)+l('M-7 -8V8M3 -9V9M12 -7V7',K,4)+c(-17,-2,2,K),r)}
+function hex(x,y,r,f){var d='';for(var i=0;i<6;i++){var t=i*1.0472+.5236;d+=(i?'L':'M')+(x+r*Math.cos(t)).toFixed(1)+' '+(y+r*Math.sin(t)).toFixed(1)}return p(d+'Z',f)}
+function sprout(x,y,k){return at(x,y,k,l('M0 0C2 -30 -3 -50 0 -78',M,8)+leaf(0,-44,-28,1.5,M)+leaf(0,-62,-152,1.7,'#4f958a'))}
+function tree(x,y,k){return at(x,y,k,p('M-10 0C-4 -30 -6 -54 -12 -78L0 -66L14 -82C8 -54 8 -30 16 0Z',B)+c(-40,-94,32,M)+c(38,-96,34,M)+c(0,-126,42,M)+c(-14,-98,32,'#3d8176')+c(22,-126,24,'#4f958a')+dots([[-46,-88,7],[-20,-120,7],[8,-92,7],[34,-104,7],[12,-146,7],[52,-82,7]],R))}
+function grape(x,y,k){var s='';[4,4,3,2,1].forEach(function(n,i){for(var j=0;j<n;j++)s+=c((j-(n-1)/2)*19,i*16,11,(i+j)%2?'#6b2447':'#8a3159')});return at(x,y,k,s)}
+function lamp(x,y,k){return at(x,y,k,l('M-20 -44C-20 -74 20 -74 20 -44',G,4)+p('M-28 -32H28L18 -46H-18Z',G)+p('M-22 -32H22L27 28H-27Z','#fbe7b0')+p('M0 -20C15 0 13 20 0 22C-13 20 -15 0 0 -20Z',O)+p('M0 -2C7 8 6 18 0 19C-6 18 -7 8 0 -2Z',Y)+l('M-22 -32L-27 28M22 -32L27 28',G,3)+p('M-32 28H32V39H-32Z',G))}
+function moon(x,y,k){return at(x,y,k,p('M14 -40A42 42 0 1 0 40 18A34 34 0 0 1 14 -40Z',Y))}
+return[[
+bg(D)+ST+hill(150,'#0d2f36')+p('M150 240C196 206 262 200 246 172C238 158 226 152 232 138H238C236 150 254 154 264 170C288 204 250 214 262 240Z',Y)+glow(112,142,104)+lamp(112,142,1.25),
+bg('#efdcae')+c(180,96,82,'#f7ebcb')+p('M0 176H360V240H0Z','#8a5a34')+wheat(74,190,-16,1.2)+wheat(286,190,16,1.2)+p('M92 192C66 128 112 100 180 100S294 128 268 192Z','#c98b45')+p('M104 172C96 130 130 112 180 112S264 130 256 172C240 140 210 132 180 132S120 140 104 172Z','#dca764')+l('M136 128C128 142 128 152 134 164M180 122C172 138 172 150 178 162M224 128C216 142 216 152 222 164',C,7),
+bg(T)+[[44,60],[84,60],[64,95],[300,150],[320,185],[280,185]].map(function(q){return hex(q[0],q[1],21,'#1d5a53')}).join('')+p('M128 88H232C250 98 252 120 252 140V194C252 210 240 216 228 216H132C120 216 108 210 108 194V140C108 120 110 98 128 88Z',C)+p('M117 130C138 118 158 140 180 130S222 118 243 130V192C243 204 236 208 226 208H134C124 208 117 204 117 192Z',G)+p('M117 130C138 118 158 140 180 130S222 118 243 130V142C222 130 202 152 180 142S138 130 117 142Z',Y)+p('M114 62H246L238 92H122Z',R)+l('M122 82H238',C,3)+bee(62,150,1,-10)+bee(296,76,1.2,14),
+bg('#cfe3df')+c(180,100,84,'#e6f1ee')+l('M24 74C70 56 92 92 134 72M226 54C262 38 290 70 336 48M250 92C280 80 300 104 330 92',C,6)+hill(196,B)+p('M130 200C150 176 212 176 232 198Z','#5f3920')+sprout(180,190,1.5)+[[84,128],[280,130],[108,168],[254,166]].map(function(q){return p('M'+q[0]+' '+(q[1]-16)+'c10 14 11 26 0 27c-11 -1 -10 -13 0 -27Z','#4b9aa8')}).join(''),
+bg('#e6d6b3')+p('M104 34H256V194H104Z','#a5d0d4')+c(206,92,22,Y)+ray(206,92,28,38,12,Y,3)+p('M104 150L148 104L178 140L206 116L256 160V194H104Z',L)+p('M104 168C150 150 200 182 256 164V194H104Z',M)+l('M104 34H256V194H104ZM180 34V194',C,8)+p('M98 28L40 48V206L98 200ZM262 28L320 48V206L262 200Z',M)+l('M54 74L86 68M54 100L86 96M54 126L86 124M54 152L86 152M54 178L86 180M306 74L274 68M306 100L274 96M306 126L274 124M306 152L274 152M306 178L274 180','#1f544d',5)+p('M90 196H270V210H90Z',B),
+bg('#5b1d2c')+p('M0 0H360V30C300 44 240 20 180 34S60 44 0 30Z','#7a2a3c')+'<ellipse cx="180" cy="136" rx="112" ry="76" fill="#efe0bd"/><ellipse cx="180" cy="132" rx="90" ry="58" fill="'+C+'"/>'+p('M128 96H232V168H128Z','#f6e6bd')+p('M118 88H242V104H118ZM118 160H242V176H118Z',G)+l('M144 116H216M144 130H216M144 144H196','#9b8355',4)+p('M36 62C20 62 18 102 32 108V196H42V108C54 102 52 62 36 62Z',G)+l('M316 66V198M306 66V94C306 108 326 108 326 94V66',G,5),
+bg(K)+ray(180,128,58,210,24,'#d9b25c66',5)+glow(180,118,104)+book(180,128,1.15),
+bg('#f0dcd6')+c(56,54,8,'#e2bdb4')+c(304,60,12,'#e2bdb4')+c(314,180,8,'#e2bdb4')+c(48,172,12,'#e2bdb4')+heart(180,122,1.5,R)+heart(180,122,1.3,'#b93a50')+book(180,98,.72),
+bg('#2a1626')+glow(180,132,118)+at(180,132,1.02,p('M0 96C-74 96 -92 32 -56 -18C-48 4 -38 8 -32 4C-42 -42 -10 -74 6 -112C12 -66 54 -52 48 -6C56 -10 60 -20 60 -32C96 20 78 96 0 96Z',O)+p('M0 92C-54 92 -64 44 -40 8C-34 22 -28 24 -22 20C-28 -12 -6 -34 4 -62C10 -28 40 -18 36 16C42 14 46 6 46 0C68 36 56 92 0 92Z',Y))+heart(180,172,.62,R),
+bg(W)+p('M180 0H360V240H180Z',D)+c(84,70,26,Y)+ray(84,70,34,46,12,Y,4)+moon(276,66,.8)+dots([[214,40],[236,90,1.5],[322,34],[336,96],[306,112,1.5]])+hill(186,M)+p('M180 176C236 168 320 154 360 182V240H180Z','#1b4d4a')+book(180,142,.85),
+bg(T)+ray(180,112,70,220,20,'#2f6f66',8)+glow(180,110,90)+at(180,128,1,p('M-10 -88L0 -112V44H-10Z',C)+p('M10 -88L0 -112V44H10Z','#d5c8a6')+p('M-40 40H40V52H-40Z',G)+c(-40,46,8,G)+c(40,46,8,G)+p('M-6 52H6V82H-6Z',R)+c(0,90,10,G)+l('M-4 36C-34 20 30 0 0 -18C-28 -34 22 -48 2 -66',M,4)+leaf(-14,22,160,.7,L)+leaf(14,4,-20,.7,L)+leaf(-14,-28,200,.7,L)+leaf(12,-46,-20,.7,L))
+],[
+bg('#0f2d3c')+ST+c(180,92,72,Y)+c(158,74,12,'#e6c574')+c(206,104,16,'#e6c574')+c(184,54,7,'#e6c574')+hill(190,'#0a2029')+book(180,142,1.05),
+bg('#e3ecd6')+l('M-10 52C60 20 120 78 190 46S310 30 370 58',B,13)+l('M180 50V92M84 52C84 70 78 78 78 92M284 42V80',B,5)+l('M226 44C250 70 226 84 246 96C258 102 262 88 252 86',M,3)+leaf(120,54,40,1.6,M)+leaf(170,56,130,1.5,'#4f958a')+leaf(190,52,20,1.5,M)+leaf(50,46,130,1.3,M)+leaf(300,40,30,1.3,'#4f958a')+grape(180,112,1.45)+grape(74,106,.9)+grape(286,94,.9),
+bg('#7a1b2d')+(function(){var s='';for(var j=0;j<4;j++)for(var i=0;i<5;i++){if((i+j*3)%7===6)continue;s+=hex(78+i*50+(j%2)*25,46+j*43,27,C)+hex(78+i*50+(j%2)*25,46+j*43,22,(i*2+j)%3?G:Y)}return s})()+bee(286,58,1.5,-12)+bee(60,196,1.1,16),
+bg('#bcd8da')+c(150,92,74,'#d3e6e7')+p('M0 184H360V240H0Z','#4b8490')+p('M104 62H182L176 92C200 116 200 200 184 206H102C86 200 86 116 110 92Z',C)+l('M184 104C226 100 226 170 190 170',C,11)+p('M104 62L84 54L110 82Z',C)+p('M92 142H194V160H92Z',R)+p('M234 130H298L290 208H242Z','#ffffff88')+p('M236 148H296L290 208H242Z',C),
+bg('#f3e3b8')+c(64,56,24,G)+ray(64,56,32,44,12,G,4)+hill(200,B)+sprout(64,186,.62)+sprout(146,190,1.05)+heart(146,98,.2,R)+tree(260,192,1.02)
+],[
+bg('#cfe3df')+c(286,54,28,G)+c(286,54,40,Y,.4)+hill(140,L)+p('M0 156C90 130 180 166 360 142V240H0Z',M)+p('M360 172C290 168 250 186 210 200S120 222 90 240H360Z','#5fa8b5')+l('M330 188C300 188 280 196 262 204M300 214C276 214 254 222 238 230M350 210H334',C,3)+tree(136,206,1.16)+l('M40 206V194M52 210V200M210 176V166M222 178V170',L,3),
+bg('#2d4a55')+p('M20 40C30 10 90 12 96 34C130 20 150 44 136 58H30C10 58 8 44 20 40ZM214 30C226 4 284 8 290 28C330 18 346 46 326 54H222C200 52 200 34 214 30Z','#4c6a75')+l('M40 74L28 100M84 72L72 98M126 78L116 100M240 70L228 96M284 72L272 98M326 70L314 96M52 124L42 146M310 122L300 146M336 130L328 150',W,3)+p('M70 240L92 176L128 162L180 156L246 164L276 190L300 240Z','#8b8577')+p('M128 162L150 196L120 240H70L92 176ZM246 164L226 200L250 240H300L276 190Z','#6d685c')+p('M132 100H230V166H132Z',C)+p('M118 104L181 56L244 104Z',R)+p('M170 126H194V166H170Z',B)+p('M142 116H162V136H142ZM202 116H222V136H202Z',Y)+l('M152 116V136M142 126H162M212 116V136M202 126H222',B,2)+p('M0 208C30 190 50 222 84 206S130 226 164 212S230 226 262 210S320 192 360 210V240H0Z','#5fa8b5')+l('M10 222C34 212 52 232 78 222M280 224C304 214 324 232 350 222M150 228C172 220 190 236 214 228',C,3),
+bg('#f0c987')+c(180,120,66,'#f7e0ae')+p('M0 190L56 128L92 164L140 120L196 180L250 132L296 168L332 136L360 160V240H0Z','#6a9a91')+p('M0 214L70 170L130 212L210 172L280 214L360 178V240H0Z',T)+at(180,96,1.12,p('M0 6C-20 -24 -62 -50 -128 -46C-118 -40 -120 -36 -112 -34C-114 -28 -108 -26 -100 -24C-102 -16 -94 -14 -86 -13C-86 -5 -76 -4 -68 -4C-64 6 -50 4 -42 4C-34 16 -18 16 -10 22ZM0 6C20 -24 62 -50 128 -46C118 -40 120 -36 112 -34C114 -28 108 -26 100 -24C102 -16 94 -14 86 -13C86 -5 76 -4 68 -4C64 6 50 4 42 4C34 16 18 16 10 22Z','#4a2f1d')+p('M-13 2C-16 24 -10 38 0 46C10 38 16 24 13 2Z','#5f3e27')+p('M0 38L-20 62L-7 58L0 66L7 58L20 62Z',C)+p('M-10 4C-12 -18 12 -18 10 4C4 10 -4 10 -10 4Z',C)+p('M-4 -2H4L0 9Z',G)+c(-4,-5,1.6,K)+c(4,-5,1.6,K)),
+bg(T)+ray(180,92,60,260,26,'#d9b25c55',6)+glow(180,86,96)+hill(176,M)+p('M150 164H210L330 240H30Z',R)+l('M165 164L105 240M180 164V240M195 164L255 240',C,3)+l('M62 198V112M298 198V112',G,7)+p('M62 150C110 168 140 160 166 168L160 184C130 176 100 182 62 166ZM298 150C250 168 220 160 194 168L200 184C230 176 260 182 298 166Z',C)+at(180,88,1.15,p('M-52 32L-66 -26L-32 -2L0 -46L32 -2L66 -26L52 32Z',G)+p('M-52 32H52V46H-52Z',Y)+c(-66,-30,7,Y)+c(0,-50,8,Y)+c(66,-30,7,Y)+c(0,14,9,R)+c(-29,18,6,M)+c(29,18,6,M))
+],lamp(0,0,1)]})();
+function art(a,px){return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240"'+(px?' width="'+px+'" height="'+px*2/3+'"':'')+' aria-hidden="true">'+ART[a[0]][a[1]]+'</svg>'}
+
 /* 獎勵：以累計讀完的天數計算，中斷後補讀也算。
    里程碑的四節經文引自臺灣福音書房《聖經恢復本》；每天、每週只列主題和經節，連到官網閱讀。 */
 var DAILY=[
@@ -357,32 +417,35 @@ MILE=[
 [364,'全部完成','跑盡當跑的賽程','那美好的仗我已經打過了，當跑的賽程我已經跑盡了，當守的信仰我已經守住了。','提摩太後書 4:7','在聚會中見證這一年主話的供應。','55/4']];
 function full(n){return S.done[0][n]&&S.done[1][n]}
 function tally(){var d=[],w=[],n;for(n=1;n<=N;n++)if(full(n))d.push(n);for(n=1;n<=N/7;n++){var k=0;for(var i=0;i<7;i++)if(full(n*7-i))k++;if(k===7)w.push(n)}return{d:d,w:w}}
-function dayCard(n){var v=DAILY[(n-1)%DAILY.length];return{k:'每天的獎勵',t:'第 '+n+' 天讀完了',v:v[0],r:v[1],u:v[2],a:DO[(n-1)%DO.length]}}
-function weekCard(w){var v=WEEKLY[(w-1)%WEEKLY.length];return{k:'每週的獎勵',t:'第 '+w+' 週讀完了',v:v[0],r:v[1],u:v[2],a:'從這週的亮光選一點，在小排或晨興時分享。'}}
-function mileCard(m){return{k:m[1]+'的獎勵',t:m[2],v:m[3],r:m[4],a:m[5],u:m[6],big:1}}
+function dayCard(n){var v=DAILY[(n-1)%DAILY.length];return{k:'每天的獎勵',t:'第 '+n+' 天讀完了',v:v[0],r:v[1],u:v[2],a:DO[(n-1)%DO.length],g:[0,(n-1)%DAILY.length]}}
+function weekCard(w){var v=WEEKLY[(w-1)%WEEKLY.length];return{k:'每週的獎勵',t:'第 '+w+' 週讀完了',v:v[0],r:v[1],u:v[2],a:'從這週的亮光選一點，在小排或晨興時分享。',g:[1,(w-1)%WEEKLY.length]}}
+function mileCard(m){return{k:m[1]+'的獎勵',t:m[2],v:m[3],r:m[4],a:m[5],u:m[6],big:1,g:[2,MILE.indexOf(m)]}}
 // 比較打卡前後，只拿出這次新得到的；最大的放前面
 function earned(a,b){var c=[];MILE.forEach(function(m){if(a.d.length<m[0]&&b.d.length>=m[0])c.unshift(mileCard(m))});
   b.w.filter(function(x){return a.w.indexOf(x)<0}).reverse().forEach(function(x){c.push(weekCard(x))});
   b.d.filter(function(x){return a.d.indexOf(x)<0}).reverse().forEach(function(x){c.push(dayCard(x))});return c}
 function showCard(c,more){var x=$('#award');if(!x)return;
-  x.innerHTML='<section class="award" tabindex="-1"><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+c.v+'</blockquote><cite><a href="'+RV+c.u+'" target="_blank" rel="noopener">'+(c.big?c.r+'（恢復本）':'讀恢復本 '+c.r)+'</a></cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
+  x.innerHTML='<section class="award" tabindex="-1"><div class="art">'+art(c.g)+'</div><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+c.v+'</blockquote><cite><a href="'+RV+c.u+'" target="_blank" rel="noopener">'+(c.big?c.r+'（恢復本）':'讀恢復本 '+c.r)+'</a></cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
   $('#cx').onclick=function(){x.innerHTML=''};$('#sv').onclick=function(){picture(c)}}
 function picture(c){
-  var W=1080,H=1350,cv=document.createElement('canvas'),g=cv.getContext('2d'),se='"Noto Serif TC",serif',sa='"Noto Sans TC",sans-serif';cv.width=W;cv.height=H;
-  (document.fonts?Promise.all([document.fonts.load('700 84px "Noto Serif TC"',c.t+c.v),document.fonts.load('400 36px "Noto Sans TC"',c.k+c.r+S.me.name)]):Promise.resolve()).catch(function(){}).then(function(){
-    g.fillStyle='#12443f';g.fillRect(0,0,W,H);g.strokeStyle='#d9b25c';g.lineWidth=3;g.strokeRect(44,44,W-88,H-88);
-    g.fillStyle='#d9b25c';g.beginPath();g.moveTo(850,0);g.lineTo(930,0);g.lineTo(930,210);g.lineTo(890,180);g.lineTo(850,210);g.fill();
+  var W=1080,H=1500,cv=document.createElement('canvas'),g=cv.getContext('2d'),se='"Noto Serif TC",serif',sa='"Noto Sans TC",sans-serif';cv.width=W;cv.height=H;
+  var im=new Image(),ok=new Promise(function(y){im.onload=im.onerror=y});im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(c.g,1080));
+  (document.fonts?Promise.all([ok,document.fonts.load('700 84px "Noto Serif TC"',c.t+c.v),document.fonts.load('400 36px "Noto Sans TC"',c.k+c.r+S.me.name)]):ok).catch(function(){}).then(function(){
+    g.fillStyle='#12443f';g.fillRect(0,0,W,H);g.drawImage(im,0,0,W,720);g.fillStyle='#d9b25c';g.fillRect(0,720,W,8);
     function wrap(t,f,x,y,w,lh){g.font=f;var l='';t.split('').forEach(function(ch){if(g.measureText(l+ch).width>w&&'，。；！？：'.indexOf(ch)<0){g.fillText(l,x,y);y+=lh;l=ch}else l+=ch});g.fillText(l,x,y);return y+lh}
-    g.fillStyle='#f0d9a0';g.font='400 38px '+sa;g.fillText(c.k,110,190);
-    g.fillStyle='#fff';var y=wrap(c.t,'700 84px '+se,110,310,860,110);y=wrap(c.v,'600 54px '+se,110,y+60,860,92);
-    g.fillStyle='#f0d9a0';g.font='400 36px '+sa;g.fillText(c.big?c.r+'（恢復本）':'請讀 '+c.r,110,y+10);
-    g.fillStyle='#fff';g.font='700 48px '+sa;g.fillText(S.me.name,110,H-175);g.font='400 32px '+sa;g.fillText(BOOT.title+'　'+BOOT.today.replace(/-/g,'/'),110,H-115);
+    g.fillStyle='#f0d9a0';g.font='400 38px '+sa;g.fillText(c.k,90,815);
+    g.fillStyle='#fff';var y=wrap(c.t,'700 80px '+se,90,920,900,100);y=wrap(c.v,'600 48px '+se,90,y+8,900,78);
+    g.fillStyle='#f0d9a0';g.font='400 36px '+sa;g.fillText(c.big?c.r+'（恢復本）':'請讀 '+c.r,90,y+4);
+    g.fillStyle='#fff';g.font='700 48px '+sa;g.fillText(S.me.name,90,H-120);g.font='400 32px '+sa;g.fillText(BOOT.title+'　'+BOOT.today.replace(/-/g,'/'),90,H-62);
     cv.toBlob(function(b){var n='讀經獎勵_'+c.t.replace(/\s/g,'')+'.png',f;try{f=new File([b],n,{type:'image/png'})}catch(e){}
       if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent))return navigator.share({files:[f]}).catch(function(){});
       var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)})})}
 function awards(tn){var t=tally(),C=t.d.length,w=Math.ceil(Math.min(tn,N)/7),k=[0,1,2,3,4,5,6].map(function(i){return !!full(w*7-6+i)}),g=k.filter(Boolean).length;
-  return'<h2>讀經獎勵</h2><p>已讀完 '+C+' 天、'+t.w.length+' 週。本週（第 '+(w*7-6)+' 到 '+w*7+' 天）讀完 '+g+' 天。</p><div class="wk" aria-hidden="true">'+k.map(function(y){return'<i'+(y?' class="y"':'')+'></i>'}).join('')+'</div>'+
-  '<p class="hint">當天舊約和新約都完成，就算讀完一天。天數是累計的，中斷了也能補讀，不會歸零。獎勵的經文引自臺灣福音書房《聖經恢復本》。</p><ul class="list mile">'+MILE.map(function(m,i){var y=C>=m[0],s='<span><b>'+m[2]+'</b><small>'+m[1]+'，累計 '+m[0]+' 天</small></span><em>'+(y?'已得到，點開看':'還差 '+(m[0]-C)+' 天')+'</em>';return'<li'+(y?' class="y"><button data-a="'+i+'">'+s+'</button>':'><div>'+s+'</div>')+'</li>'}).join('')+'</ul>'}
+  return'<h2>讀經獎勵</h2><p>已讀完 '+C+' 天、'+t.w.length+' 週。本週（第 '+(w*7-6)+' 到 '+w*7+' 天）讀完 '+g+' 天。</p><div class="wk" aria-hidden="true">'+k.map(function(y){return'<svg viewBox="-36 -70 72 112"'+(y?' class="y"':'')+'>'+ART[3]+'</svg>'}).join('')+'</div>'+
+  '<p class="hint">當天舊約和新約都完成，就算讀完一天。天數是累計的，中斷了也能補讀，不會歸零。獎勵的經文引自臺灣福音書房《聖經恢復本》。</p><div class="mile">'+MILE.map(function(m,i){var y=C>=m[0],s=art([2,i])+'<b>'+m[2]+'</b><small>'+(y?m[1]+'，點開看':m[1]+'，還差 '+(m[0]-C)+' 天')+'</small>';return y?'<button data-a="2,'+m[0]+','+i+'">'+s+'</button>':'<div>'+s+'</div>'}).join('')+'</div>'+album('每天的圖卡',0,t.d,DAILY)+album('每週的圖卡',1,t.w,WEEKLY)}
+// 圖卡輪流出現；同一張得到多次時，打開最近的一次
+function album(h,g,got,A){var L=A.map(function(_,i){return got.filter(function(n){return(n-1)%A.length===i}).pop()}),c=L.filter(Boolean).length;
+  return'<h3>'+h+'<small>收集到 '+c+' / '+A.length+' 張</small></h3><div class="album">'+L.map(function(n,i){return n?'<button data-a="'+g+','+n+'" aria-label="第 '+n+(g?' 週':' 天')+'的圖卡">'+art([g,i])+'</button>':'<i></i>'}).join('')+'</div>'}
 
 /* 我的進度 */
 function pct(a){return a?Math.max(.1,Math.round(a/N*1000)/10):0}
@@ -399,7 +462,7 @@ function mine(){
   h+='<h2>最近的亮光</h2><div id="notes"><p class="hint">載入中…</p></div><h2 id="remind">每日提醒</h2><div class="set"><label><input type="checkbox" id="ro"'+(S.me.remind?' checked':'')+'>寄 Email 提醒我</label><select id="rh" aria-label="提醒時間">'+hourOpts(S.me.hour)+'</select><button class="btn" id="rs">儲存提醒</button></div><p class="hint" style="margin-top:10px">寄到 '+esc(S.me.email)+'。當天已經打卡就不會寄。</p>';
   if(S.bind.length||S.linked.length)h+='<h2>登入方式</h2><ul class="list">'+S.linked.map(function(l){return'<li class="acct"><span>'+esc(l)+'</span><span class="hint">已綁定</span></li>'}).join('')+S.bind.filter(function(x){return S.linked.indexOf(x.label)<0}).map(function(x){return'<li class="acct"><span>'+x.label+'</span><a href="'+esc(x.url)+'" target="_top">綁定 '+x.label+'</a></li>'}).join('')+'</ul>'+inApp(S.bind);
   main.innerHTML=h;
-  $$('[data-a]',main).forEach(function(b){b.onclick=function(){showCard(mileCard(MILE[+b.dataset.a]));$('.award').focus();$('.award').scrollIntoView({block:'center'})}});
+  $$('[data-a]',main).forEach(function(b){b.onclick=function(){var a=b.dataset.a.split(',').map(Number);showCard(a[0]===2?mileCard(MILE[a[2]]):a[0]?weekCard(a[1]):dayCard(a[1]));$('.award').focus();$('.award').scrollIntoView({block:'center'})}});
   $$('[data-d]',main).forEach(function(b){b.onclick=function(){open(b.dataset.d)}});
   if($('#more'))$('#more').onclick=function(){S.more=1;var y=scrollY;mine();scrollTo(0,y)};
   $('#rs').onclick=function(){var b=this;busy(b,true,'儲存中…');api('setRemind',S.key,$('#ro').checked,+$('#rh').value).then(function(r){S.me.remind=r.remind;S.me.hour=r.hour;busy(b,false);say(r.remind?'提醒已儲存。':'已停止每日提醒。',true)}).catch(function(e){busy(b,false);fail(e)})};
