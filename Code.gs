@@ -23,12 +23,12 @@ var CARE_NONE = '不需要，感謝主';
 var CARE = [CARE_NONE, '需要同伴為我代禱', '希望有人陪我一起讀經', '其他'];
 var HOURS = [5, 6, 7, 8, 12, 18, 20, 21, 22];
 
-var T_USER = '會友', T_LOG = '打卡紀錄', T_PLAN = '讀經進度表', T_CARE = '代禱關心', T_LOGIN = '社群帳號';
-var H_USER = ['會友ID', '姓名', 'Email', '每日提醒', '提醒時間(時)', '登記時間', '最後提醒日'];
-var H_LOG = ['會友ID', '日期', '完成狀況', '舊約天數', '新約天數', '姓名', 'Email', '舊約進度', '新約進度',
+var T_USER = '聖徒', T_LOG = '打卡紀錄', T_PLAN = '讀經進度表', T_CARE = '代禱關心', T_LOGIN = '社群帳號';
+var H_USER = ['聖徒ID', '姓名', 'Email', '每日提醒', '提醒時間(時)', '登記時間', '最後提醒日'];
+var H_LOG = ['聖徒ID', '日期', '完成狀況', '舊約天數', '新約天數', '姓名', 'Email', '舊約進度', '新約進度',
   '狀況說明', '代禱與關心', '關心說明', '經節或亮光', '首次打卡時間', '最後更新時間'];
 
-var H_LOGIN = ['帳號識別碼', '會友ID', '平台', '綁定時間'];
+var H_LOGIN = ['帳號識別碼', '聖徒ID', '平台', '綁定時間'];
 
 /** 各社群平台的登入設定。LINE 的 Email 需另外申請，核准後把 LINE_EMAIL 屬性設為 1。 */
 var SOCIAL = {
@@ -115,7 +115,7 @@ function boot_(q) {
     try {
       var r = callback_(q);
       if (r.key) boot.key = r.key; else boot.social = r;
-      // 綁定連結只發給已登入的本人，導回後接續同一位會友（部分瀏覽器不保存登入狀態）
+      // 綁定連結只發給已登入的本人，導回後接續同一位聖徒（部分瀏覽器不保存登入狀態）
       if (r.mode === 'bind') { boot.key = r.me; delete r.me; }
     } catch (err) {
       console.warn('社群登入失敗：' + err);
@@ -152,7 +152,7 @@ function siteUrl_() { return prop_('SITE_URL') || ScriptApp.getService().getUrl(
 function enabled_() { return Object.keys(SOCIAL).filter(function (p) { return prop_(p + '_ID') && prop_(p + '_SECRET'); }); }
 function oops_(msg) { var e = new Error(msg); e.friendly = true; return e; }
 
-/** 產生各平台的登入網址。uid 有值時代表要綁定到這位會友。 */
+/** 產生各平台的登入網址。uid 有值時代表要綁定到這位聖徒。 */
 function socialLinks_(uid) {
   return enabled_().map(function (p) {
     var s = SOCIAL[p], scope = s.scope + (p === 'LINE' && prop_('LINE_EMAIL') === '1' ? ' email' : '');
@@ -176,8 +176,8 @@ function callback_(q) {
   var owner = accountOwner_(who.account);
   if (uid) {
     var me = findUser_(function (u) { return u.id === uid; });
-    if (!me) throw new Error('找不到會友');
-    if (owner && owner.id !== me.id) throw oops_('這個 ' + SOCIAL[p].label + ' 帳號已經綁定在另一位會友名下。');
+    if (!me) throw new Error('找不到聖徒');
+    if (owner && owner.id !== me.id) throw oops_('這個 ' + SOCIAL[p].label + ' 帳號已經綁定在另一位聖徒名下。');
     if (owner) return { key: key_(owner.id) };
     return ticket_(p, who, 'bind', me);
   }
@@ -236,14 +236,14 @@ function accountOwner_(account) {
 /** 需在 locked_ 內呼叫。 */
 function bind_(t, uid) {
   var owner = accountOwner_(t.account);
-  if (owner && owner.id !== uid) throw new Error('這個 ' + SOCIAL[t.p].label + ' 帳號已經綁定在另一位會友名下。');
+  if (owner && owner.id !== uid) throw new Error('這個 ' + SOCIAL[t.p].label + ' 帳號已經綁定在另一位聖徒名下。');
   if (!owner) sheet_(T_LOGIN).appendRow([text_(t.account), text_(uid), text_(SOCIAL[t.p].label), new Date()]);
 }
 
-/** 已登入的會友確認綁定社群帳號。 */
+/** 已登入的聖徒確認綁定社群帳號。 */
 function bindAccount(key, ticket) {
   var u = auth_(key), t = readTicket_(ticket, 'bind');
-  if (t.uid !== u.id) throw new Error('登入的會友不同，請重新綁定一次。');
+  if (t.uid !== u.id) throw new Error('登入的聖徒不同，請重新綁定一次。');
   locked_(function () { bind_(t, u.id); });
   CacheService.getScriptCache().remove('ticket_' + ticket);
   return load_(u);
@@ -465,7 +465,18 @@ function sheet_(name) {
     if (!id) throw new Error('網站還沒安裝完成，請管理者先執行 setup。');
     ss_ = SpreadsheetApp.openById(id);
   }
-  return ss_.getSheetByName(name);
+  return ss_.getSheetByName(name) || (name === T_USER ? renameUserSheet_() : null);
+}
+/** 舊版試算表的分頁名稱不同，第一次用到時自動改名，資料不變。 */
+function renameUserSheet_() {
+  var old = ss_.getSheetByName('會' + '友');
+  if (!old) return null;
+  old.setName(T_USER);
+  old.getRange(1, 1).setValue(H_USER[0]);
+  ss_.getSheetByName(T_LOG).getRange(1, 1).setValue(H_LOG[0]);
+  var login = ss_.getSheetByName(T_LOGIN);
+  if (login) login.getRange(1, 2).setValue(H_LOGIN[1]);
+  return old;
 }
 function rows_(name, cols) {
   var sh = sheet_(name);
