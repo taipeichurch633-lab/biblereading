@@ -19,6 +19,7 @@ var CONFIG = {
 };
 
 var STATUS = ['完成', '部分完成', '補進度中', '今日休息', '其他'];
+var READ = ['完成', '部分完成', '補進度中'];  // 有讀經的狀況
 var CARE_NONE = '不需要，感謝主';
 var CARE = [CARE_NONE, '需要同伴為我代禱', '希望有人陪我一起讀經', '其他'];
 var HOURS = [5, 6, 7, 8, 12, 18, 20, 21, 22];
@@ -396,7 +397,7 @@ function saveRecord(key, rec) {
 
   var ot = days_(rec.ot), nt = days_(rec.nt);
   if (rec.s === '今日休息') { ot = []; nt = []; }
-  if (['完成', '部分完成', '補進度中'].indexOf(rec.s) >= 0 && !ot.length && !nt.length) throw new Error('請至少選一段讀經進度。');
+  if (READ.indexOf(rec.s) >= 0 && !ot.length && !nt.length) throw new Error('請至少選一段讀經進度。');
 
   var care = (rec.care || []).filter(function (c, i, a) { return CARE.indexOf(c) >= 0 && a.indexOf(c) === i; });
   if (care.length > 1) care = care.filter(function (c) { return c !== CARE_NONE; });
@@ -423,14 +424,17 @@ function saveRecord(key, rec) {
 
 /** 達到里程碑時記到「獎勵名單」，方便同工準備勉勵的禮物。每人每項只記一次。 */
 function award_(u) {
-  var ot = {}, nt = {};
+  var ot = {}, nt = {}, days = 0;
   scan_().forEach(function (r) {
-    if (r.id !== u.id || r.s !== '完成') return;
+    if (r.id !== u.id) return;
+    if (READ.indexOf(r.s) >= 0 && r.ot.length + r.nt.length) days++;
+    if (r.s !== '完成') return;
     r.ot.forEach(function (n) { ot[n] = 1; });
     r.nt.forEach(function (n) { nt[n] = 1; });
   });
-  var days = Object.keys(ot).filter(function (n) { return nt[n]; }).length;
-  var got = MILESTONES.filter(function (m) { return days >= m[0]; });
+  var all = Object.keys(ot).length === PLAN.length && Object.keys(nt).length === PLAN.length;
+  // 前三項看累計打卡天數，「全部完成」看新舊約是否每一段都讀完。
+  var got = MILESTONES.filter(function (m) { return m[0] === PLAN.length ? all : days >= m[0]; });
   if (!got.length) return;
   if (!sheet_(T_AWARD)) header_(ss_.insertSheet(T_AWARD), H_AWARD, [110, 110, 230, 120, 130]);
   var have = {};
@@ -482,10 +486,9 @@ function sendReminders() {
   if (!lock.tryLock(1000)) return;
   try {
     var today = today_(), hour = Number(Utilities.formatDate(new Date(), CONFIG.TZ, 'H'));
-    var n = dayOf_(today);
-    if (!n) return;
-    var done = {};
-    scan_().forEach(function (r) { if (r.d === today) done[r.id] = 1; });
+    if (today.slice(0, 4) !== String(CONFIG.YEAR)) return;
+    var done = {}, mine = {};
+    scan_().forEach(function (r) { if (r.d === today) done[r.id] = 1; (mine[r.id] = mine[r.id] || []).push(r); });
     var due = users_().filter(function (u) {
       // 排程偶爾延遲，因此設定時間後兩小時內都會補寄；已打卡的不寄。
       return u.remind && !done[u.id] && u.lastSent !== today && hour >= u.hour && hour - u.hour <= 2;
@@ -494,15 +497,32 @@ function sendReminders() {
     due.forEach(function (u, i) {
       if (i >= left) return;
       try {
-        mail_(u, '今日讀經 第' + n + '天：' + PLAN[n - 1].join('、'),
-          '<p>今天是 ' + Number(today.slice(5, 7)) + ' 月 ' + Number(today.slice(8)) + ' 日，第 ' + n + ' 天。</p>' +
-          '<p style="font-size:20px;line-height:1.8;margin:16px 0">舊約　<b>' + PLAN[n - 1][0] + '</b><br>新約　<b>' + PLAN[n - 1][1] + '</b></p>' +
+        // 接續各人讀到的地方，不提醒漏掉的日期。
+        var nx = ['ot', 'nt'].map(function (f, k) { var n = next_(mine[u.id] || [], f); return n ? PLAN[n - 1][k] : ''; });
+        if (!nx[0] && !nx[1]) return;
+        mail_(u, '今日讀經：' + nx.filter(String).join('、'),
+          '<p>今天是 ' + Number(today.slice(5, 7)) + ' 月 ' + Number(today.slice(8)) + ' 日，從您上次讀完的地方接著讀：</p>' +
+          '<p style="font-size:20px;line-height:1.8;margin:16px 0">舊約　<b>' + (nx[0] || '讀完了') + '</b><br>新約　<b>' + (nx[1] || '讀完了') + '</b></p>' +
+          '<p>想讀別的經文也可以，打卡時再選。</p>' +
           button_('讀完了，去打卡', link_(u)), true);
         sh.getRange(u.row, 7).setValue(text_(today));
       } catch (err) { console.warn(u.email + ' 未寄出：' + err); }
     });
     if (due.length > left) console.warn('寄信額度不足，有 ' + (due.length - left) + ' 人今天沒收到提醒。');
   } finally { lock.releaseLock(); }
+}
+
+/** 個人的下一段：從最近一次讀完的地方往後找，跳過已讀完的。全部讀完傳回 0。規則與網頁的 next() 相同。 */
+function next_(recs, f) {
+  var done = {}, last = null;
+  recs.forEach(function (r) {
+    if (r.s !== '完成' || !r[f].length) return;
+    r[f].forEach(function (n) { done[n] = 1; });
+    if (!last || r.d > last.d) last = r;
+  });
+  var a = last ? Math.max.apply(null, last[f]) : 0;
+  for (var i = 0; i < PLAN.length; i++) { var q = (a + i) % PLAN.length + 1; if (!done[q]) return q; }
+  return 0;
 }
 
 function mail_(u, subject, html, isReminder) {
