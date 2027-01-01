@@ -10,17 +10,12 @@
  *   LINE_ID          LINE_SECRET
  */
 var CONFIG = {
-  // 存放資料庫試算表的雲端資料夾（網址 folders/ 後面那一串）
-  FOLDER_ID: '請填入雲端資料夾編號',
   SHEET_NAME: '2027一年讀經一遍 打卡資料庫',
   TITLE: '2027 一年讀經一遍',
   YEAR: 2027,
   TZ: 'Asia/Taipei',
   // 登記通關碼。留空 = 任何拿到網址的人都能登記並看到全體名單。
-  JOIN_CODE: '',
-  // 資料夾若是「知道連結的人都能看」，setup 會停下來，避免 Email 與代禱內容外流。
-  // 確定要公開才改成 true。
-  ALLOW_PUBLIC_FOLDER: false
+  JOIN_CODE: ''
 };
 
 var STATUS = ['完成', '部分完成', '補進度中', '今日休息', '其他'];
@@ -59,14 +54,9 @@ function setup() {
   if (!props.getProperty('SECRET')) props.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());
 
   if (!props.getProperty('SHEET_ID')) {
-    var folder = DriveApp.getFolderById(CONFIG.FOLDER_ID);
-    if (!CONFIG.ALLOW_PUBLIC_FOLDER && folder.getSharingAccess() !== DriveApp.Access.PRIVATE) {
-      throw new Error('這個雲端資料夾目前「知道連結的使用者」都能開啟，會友的 Email 與代禱內容會跟著公開。' +
-        '請先把資料夾的共用設定改為「限制」，再執行一次 setup。');
-    }
+    // 新試算表會建在「我的雲端硬碟」，預設只有自己看得到。
     var ss = SpreadsheetApp.create(CONFIG.SHEET_NAME);
     ss.setSpreadsheetTimeZone(CONFIG.TZ);
-    DriveApp.getFileById(ss.getId()).moveTo(folder);
 
     var u = ss.getSheets()[0].setName(T_USER);
     header_(u, H_USER, [110, 110, 230, 80, 100, 150, 110]);
