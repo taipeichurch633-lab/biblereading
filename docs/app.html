@@ -337,7 +337,7 @@ function save(){
   var r={d:S.date,s:F.s,sNote:F.sNote,care:F.care,cNote:F.cNote,note:F.note,ot:keys(S.ot),nt:keys(S.nt)},b=$('.save');
   busy(b,true,'儲存中…');
   var was=tally();
-  api('saveRecord',S.key,r).then(function(d){take(d);var got=earned(was,tally());var t=md(S.date)+'打卡完成。'+(r.s!=='今日休息'&&r.ot.length+r.nt.length?'這次讀了 '+verses(r)+'。':'')+'累計舊約 '+pct(keys(S.done[0]).length)+'%、新約 '+pct(keys(S.done[1]).length)+'%。';go('mine');say(t,true);if(got.length)showCard(got[0],got.slice(1))}).catch(function(e){busy(b,false);fail(e)})
+  api('saveRecord',S.key,r).then(function(d){take(d);var got=earned(was,tally());var t=md(S.date)+'打卡完成。'+(r.s!=='今日休息'&&r.ot.length+r.nt.length?'這次讀了 '+verses(r)+'。':'')+'累計舊約 '+pct(keys(S.done[0]).length)+'%、新約 '+pct(keys(S.done[1]).length)+'%。';go('mine');say(t,true);var w=S.rec[r.d];if(!got.length&&w&&read(w))got=[dayCard(recs().filter(read).indexOf(w)+1)];if(got.length)showCard(got[0],got.slice(1))}).catch(function(e){busy(b,false);fail(e)})
 }
 
 /* 恢復本官網：/verse/書卷序號/章 */
