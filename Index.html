@@ -65,6 +65,8 @@ label.f>*{margin-top:4px;font-weight:400}
 .leaf .s{color:var(--soft);font-size:15px;margin-top:10px}
 .rest{background:#fff;border:1px solid var(--line);padding:26px 20px}
 
+.rv{margin:12px 0 0;font-size:16px;line-height:1.9}
+
 /* 自選 */
 .pick{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);padding:16px;margin-bottom:14px;--c:var(--ot);--t:var(--ot-t)}
 .pick.nt{--c:var(--nt);--t:var(--nt-t)}
@@ -131,6 +133,7 @@ a{color:var(--ot)}
 .award::after{content:"";position:absolute;top:-1px;right:26px;width:30px;height:62px;background:#d9b25c;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 11px),0 100%)}
 .award blockquote{margin:0 0 4px;font:600 19px/1.8 var(--serif)}
 .award cite{font-style:normal;color:#f0d9a0;font-size:15px}
+.award cite a{color:inherit;text-underline-offset:4px}
 .award .do{margin:16px 0 0}
 .award .also{margin:12px 0 0;color:#dbe9e6;font-size:15px}
 .award .row{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px}
@@ -300,7 +303,7 @@ function sel(){
   var box=$('#sel'),n=dayOf(S.date),sets=[S.ot,S.nt];
   if(S.mode==='day'){
     if(!n){box.innerHTML='<div class="rest">全年進度到 12 月 30 日讀完，今天沒有新的經文。要補讀的話，請選「自選書卷」。</div>';return}
-    box.innerHTML='<div class="book">'+[0,1].map(function(k){var on=!!sets[k][n];return'<button type="button" class="leaf '+KC[k]+'" data-k="'+k+'" aria-pressed="'+on+'"><span class="t">'+KT[k]+'</span><span class="rib">'+TICK+'</span><span class="v">'+big(P[n-1][k])+'</span><span class="s">'+(S.done[k][n]?'已讀完':on?'列入這次打卡':'不列入，點一下加回')+'</span></button>'}).join('')+'</div>';
+    box.innerHTML='<div class="book">'+[0,1].map(function(k){var on=!!sets[k][n];return'<button type="button" class="leaf '+KC[k]+'" data-k="'+k+'" aria-pressed="'+on+'"><span class="t">'+KT[k]+'</span><span class="rib">'+TICK+'</span><span class="v">'+big(P[n-1][k])+'</span><span class="s">'+(S.done[k][n]?'已讀完':on?'列入這次打卡':'不列入，點一下加回')+'</span></button>'}).join('')+'</div><p class="rv">到恢復本網站閱讀：'+links(P[n-1][0])+'、'+links(P[n-1][1])+'</p>';
     $$('.leaf',box).forEach(function(b){b.onclick=function(){var k=+b.dataset.k;if(sets[k][n])delete sets[k][n];else sets[k][n]=1;sel();$$('.leaf')[k].focus({preventScroll:true})}});
     return}
   box.innerHTML=[0,1].map(function(k){
@@ -319,42 +322,50 @@ function save(){
   api('saveRecord',S.key,r).then(function(d){take(d);var got=earned(was,tally());var t=md(S.date)+'打卡完成。已讀完舊約 '+keys(S.done[0]).length+' 段、新約 '+keys(S.done[1]).length+' 段。';go('mine');say(t,true);if(got.length)showCard(got[0],got.slice(1))}).catch(function(e){busy(b,false);fail(e)})
 }
 
-/* 獎勵：以累計讀完的天數計算，中斷後補讀也算。經文用和合本。 */
+/* 恢復本官網：/verse/書卷序號/章 */
+var RV='https://www.recoveryversion.com.tw/verse/';
+function zh(s){var D='○一二三四五六七八九',i=s.indexOf('十');if(i<0)return+s.split('').map(function(c){return D.indexOf(c)}).join('');return(i?D.indexOf(s[0]):1)*10+(i<s.length-1?D.indexOf(s[i+1]):0)}
+function bookNo(b){var i=Object.keys(NAMES[0]).indexOf(b);return i>=0?i+1:Object.keys(NAMES[1]).indexOf(b)+40}
+function chap(p){var m=p[1].match(/^[○一二三四五六七八九十]+/);return m?zh(m[0]):1}
+function links(s){return parts(s).map(function(p){var c=chap(p),b=NAMES[0][p[0]]||NAMES[1][p[0]];return'<a href="'+RV+bookNo(p[0])+'/'+c+'" target="_blank" rel="noopener">'+b+' '+c+(p[0]==='詩'?' 篇':' 章')+'</a>'}).join('、')}
+
+/* 獎勵：以累計讀完的天數計算，中斷後補讀也算。
+   里程碑的四節經文引自臺灣福音書房《聖經恢復本》；每天、每週只列主題和經節，連到官網閱讀。 */
 var DAILY=[
-['你的話是我腳前的燈，是我路上的光。','詩篇 119:105'],
-['人活著，不是單靠食物，乃是靠神口裡所出的一切話。','馬太福音 4:4'],
-['你的言語在我上膛何等甘美，在我口中比蜜更甜！','詩篇 119:103'],
-['我對你們所說的話就是靈，就是生命。','約翰福音 6:63'],
-['求你開我的眼睛，使我看出你律法中的奇妙。','詩篇 119:18'],
-['我得著你的言語就當食物吃了；你的言語是我心中的歡喜快樂。','耶利米書 15:16'],
-['你的言語一解開就發出亮光，使愚人通達。','詩篇 119:130'],
-['我將你的話藏在心裡，免得我得罪你。','詩篇 119:11'],
-['在路上，他和我們說話，給我們講解聖經的時候，我們的心豈不是火熱的嗎？','路加福音 24:32'],
-['我何等愛慕你的律法，終日不住地思想。','詩篇 119:97'],
-['神的道是活潑的，是有功效的，比一切兩刃的劍更快。','希伯來書 4:12']],
+['主的話照亮今天的腳步。','詩篇 119:105','19/119'],
+['人活著，要靠神的話得供應。','馬太福音 4:4','40/4'],
+['嘗嘗主話的甘甜。','詩篇 119:103','19/119'],
+['來到話中，摸著靈和生命。','約翰福音 6:63','43/6'],
+['求主開我們的眼睛。','詩篇 119:18','19/119'],
+['把主的話當作食物，吃進來。','耶利米書 15:16','24/15'],
+['讓主的話在裡面解開、發光。','詩篇 119:130','19/119'],
+['把主的話珍藏在心裡。','詩篇 119:11','19/119'],
+['讓主的話使我們的心火熱。','路加福音 24:32','42/24'],
+['整天默想所愛的話。','詩篇 119:97','19/119'],
+['神的話是活的，今天仍在作工。','希伯來書 4:12','58/4']],
 WEEKLY=[
-['惟喜愛耶和華的律法，晝夜思想，這人便為有福！','詩篇 1:2'],
-['你們若常在我裡面，我的話也常在你們裡面，凡你們所願意的，祈求，就給你們成就。','約翰福音 15:7'],
-['都比金子可羨慕，且比極多的精金可羨慕；比蜜甘甜，且比蜂房下滴的蜜甘甜。','詩篇 19:10'],
-['就要愛慕那純淨的靈奶，像才生的嬰孩愛慕奶一樣，叫你們因此漸長，以致得救。','彼得前書 2:2'],
-['我深信那在你們心裡動了善工的，必成全這工，直到耶穌基督的日子。','腓立比書 1:6']],
+['晝夜默想主話的人有福了。','詩篇 1:2','19/1'],
+['住在主裡面，也讓主的話住在我們裡面。','約翰福音 15:7','43/15'],
+['主的話比金子寶貴，比蜂蜜甘甜。','詩篇 19:10','19/19'],
+['像嬰孩切慕奶，天天長大。','彼得前書 2:2','60/2'],
+['在我們裡面開始工作的主，必要完成。','腓立比書 1:6','50/1']],
 DO=['用這節經文向主禱告一分鐘。','把今天摸著的一句話讀出聲來，再讀一遍。','把今天的亮光傳給一位同伴。','為一位聖徒的讀經生活禱告。'],
 MILE=[
-[30,'滿 1 個月','栽在溪水旁','他要像一棵樹栽在溪水旁，按時候結果子，葉子也不枯乾。','詩篇 1:3','為一位聖徒禱告，邀他一起讀經。'],
-[91,'滿 3 個月','蓋在磐石上','所以，凡聽見我這話就去行的，好比一個聰明人，把房子蓋在磐石上。','馬太福音 7:24','在小排分享這三個月主對您說的話。'],
-[182,'滿 6 個月','如鷹展翅上騰','但那等候耶和華的必從新得力。他們必如鷹展翅上騰；他們奔跑卻不困倦，行走卻不疲乏。','以賽亞書 40:31','陪一位落後的同伴，一起補讀他的進度。'],
-[364,'全部完成','跑盡當跑的路','那美好的仗我已經打過了，當跑的路我已經跑盡了，所信的道我已經守住了。','提摩太後書 4:7','在聚會中見證這一年主話的供應。']];
+[30,'滿 1 個月','栽在溪水旁','他要像一棵樹栽在溪水旁，按時令結果子，葉子也不枯乾。','詩篇 1:3','為一位聖徒禱告，邀他一起讀經。','19/1'],
+[91,'滿 3 個月','蓋在磐石上','所以，凡聽見我這些話就實行的，好比一個精明人，把他的房子蓋在磐石上。','馬太福音 7:24','在小排分享這三個月主對您說的話。','40/7'],
+[182,'滿 6 個月','如鷹展翅上騰','但那等候耶和華的必重新得力；他們必如鷹展翅上騰；他們奔跑卻不困倦，行走卻不疲乏。','以賽亞書 40:31','陪一位落後的同伴，一起補讀他的進度。','23/40'],
+[364,'全部完成','跑盡當跑的賽程','那美好的仗我已經打過了，當跑的賽程我已經跑盡了，當守的信仰我已經守住了。','提摩太後書 4:7','在聚會中見證這一年主話的供應。','55/4']];
 function full(n){return S.done[0][n]&&S.done[1][n]}
 function tally(){var d=[],w=[],n;for(n=1;n<=N;n++)if(full(n))d.push(n);for(n=1;n<=N/7;n++){var k=0;for(var i=0;i<7;i++)if(full(n*7-i))k++;if(k===7)w.push(n)}return{d:d,w:w}}
-function dayCard(n){var v=DAILY[(n-1)%DAILY.length];return{k:'每天的獎勵',t:'第 '+n+' 天讀完了',v:v[0],r:v[1],a:DO[(n-1)%DO.length]}}
-function weekCard(w){var v=WEEKLY[(w-1)%WEEKLY.length];return{k:'每週的獎勵',t:'第 '+w+' 週讀完了',v:v[0],r:v[1],a:'從這週的亮光選一點，在小排或晨興時分享。'}}
-function mileCard(m){return{k:m[1]+'的獎勵',t:m[2],v:m[3],r:m[4],a:m[5],big:1}}
+function dayCard(n){var v=DAILY[(n-1)%DAILY.length];return{k:'每天的獎勵',t:'第 '+n+' 天讀完了',v:v[0],r:v[1],u:v[2],a:DO[(n-1)%DO.length]}}
+function weekCard(w){var v=WEEKLY[(w-1)%WEEKLY.length];return{k:'每週的獎勵',t:'第 '+w+' 週讀完了',v:v[0],r:v[1],u:v[2],a:'從這週的亮光選一點，在小排或晨興時分享。'}}
+function mileCard(m){return{k:m[1]+'的獎勵',t:m[2],v:m[3],r:m[4],a:m[5],u:m[6],big:1}}
 // 比較打卡前後，只拿出這次新得到的；最大的放前面
 function earned(a,b){var c=[];MILE.forEach(function(m){if(a.d.length<m[0]&&b.d.length>=m[0])c.unshift(mileCard(m))});
   b.w.filter(function(x){return a.w.indexOf(x)<0}).reverse().forEach(function(x){c.push(weekCard(x))});
   b.d.filter(function(x){return a.d.indexOf(x)<0}).reverse().forEach(function(x){c.push(dayCard(x))});return c}
 function showCard(c,more){var x=$('#award');if(!x)return;
-  x.innerHTML='<section class="award" tabindex="-1"><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+c.v+'</blockquote><cite>'+c.r+'（和合本）</cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
+  x.innerHTML='<section class="award" tabindex="-1"><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+c.v+'</blockquote><cite><a href="'+RV+c.u+'" target="_blank" rel="noopener">'+(c.big?c.r+'（恢復本）':'讀恢復本 '+c.r)+'</a></cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
   $('#cx').onclick=function(){x.innerHTML=''};$('#sv').onclick=function(){picture(c)}}
 function picture(c){
   var W=1080,H=1350,cv=document.createElement('canvas'),g=cv.getContext('2d'),se='"Noto Serif TC",serif',sa='"Noto Sans TC",sans-serif';cv.width=W;cv.height=H;
@@ -364,14 +375,14 @@ function picture(c){
     function wrap(t,f,x,y,w,lh){g.font=f;var l='';t.split('').forEach(function(ch){if(g.measureText(l+ch).width>w&&'，。；！？：'.indexOf(ch)<0){g.fillText(l,x,y);y+=lh;l=ch}else l+=ch});g.fillText(l,x,y);return y+lh}
     g.fillStyle='#f0d9a0';g.font='400 38px '+sa;g.fillText(c.k,110,190);
     g.fillStyle='#fff';var y=wrap(c.t,'700 84px '+se,110,310,860,110);y=wrap(c.v,'600 54px '+se,110,y+60,860,92);
-    g.fillStyle='#f0d9a0';g.font='400 36px '+sa;g.fillText(c.r+'（和合本）',110,y+10);
+    g.fillStyle='#f0d9a0';g.font='400 36px '+sa;g.fillText(c.big?c.r+'（恢復本）':'請讀 '+c.r,110,y+10);
     g.fillStyle='#fff';g.font='700 48px '+sa;g.fillText(S.me.name,110,H-175);g.font='400 32px '+sa;g.fillText(BOOT.title+'　'+BOOT.today.replace(/-/g,'/'),110,H-115);
     cv.toBlob(function(b){var n='讀經獎勵_'+c.t.replace(/\s/g,'')+'.png',f;try{f=new File([b],n,{type:'image/png'})}catch(e){}
       if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent))return navigator.share({files:[f]}).catch(function(){});
       var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)})})}
 function awards(tn){var t=tally(),C=t.d.length,w=Math.ceil(Math.min(tn,N)/7),k=[0,1,2,3,4,5,6].map(function(i){return !!full(w*7-6+i)}),g=k.filter(Boolean).length;
   return'<h2>讀經獎勵</h2><p>已讀完 '+C+' 天、'+t.w.length+' 週。本週（第 '+(w*7-6)+' 到 '+w*7+' 天）讀完 '+g+' 天。</p><div class="wk" aria-hidden="true">'+k.map(function(y){return'<i'+(y?' class="y"':'')+'></i>'}).join('')+'</div>'+
-  '<p class="hint">當天舊約和新約都完成，就算讀完一天。天數是累計的，中斷了也能補讀，不會歸零。</p><ul class="list mile">'+MILE.map(function(m,i){var y=C>=m[0],s='<span><b>'+m[2]+'</b><small>'+m[1]+'，累計 '+m[0]+' 天</small></span><em>'+(y?'已得到，點開看':'還差 '+(m[0]-C)+' 天')+'</em>';return'<li'+(y?' class="y"><button data-a="'+i+'">'+s+'</button>':'><div>'+s+'</div>')+'</li>'}).join('')+'</ul>'}
+  '<p class="hint">當天舊約和新約都完成，就算讀完一天。天數是累計的，中斷了也能補讀，不會歸零。獎勵的經文引自臺灣福音書房《聖經恢復本》。</p><ul class="list mile">'+MILE.map(function(m,i){var y=C>=m[0],s='<span><b>'+m[2]+'</b><small>'+m[1]+'，累計 '+m[0]+' 天</small></span><em>'+(y?'已得到，點開看':'還差 '+(m[0]-C)+' 天')+'</em>';return'<li'+(y?' class="y"><button data-a="'+i+'">'+s+'</button>':'><div>'+s+'</div>')+'</li>'}).join('')+'</ul>'}
 
 /* 我的進度 */
 function pct(a){return a?Math.max(.1,Math.round(a/N*1000)/10):0}
