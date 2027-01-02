@@ -371,7 +371,7 @@ function fail(e){var m=String(e&&e.message||e).replace(/^(Uncaught )?(Error|Exce
 function busy(b,on,t){b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=t}else b.textContent=b.dataset.t}
 
 function take(d){
-  BOOT.today=d.today;S.me=d.me;S.linked=d.linked;S.bind=d.bind;S.rec={};S.done=[{},{}];S.part=[{},{}];
+  BOOT.today=d.today;S.me=d.me;S.linked=d.linked;S.verses=d.verses||{};S.bind=d.bind;S.rec={};S.done=[{},{}];S.part=[{},{}];
   d.records.forEach(function(r){S.rec[r.d]=r;[r.ot,r.nt].forEach(function(l,k){l.forEach(function(n){(r.s==='完成'?S.done:S.part)[k][n]=1})})});
   $('#nav').hidden=$('#foot').hidden=$('#me').hidden=false;$('#who').textContent=S.me.name;badge();
 }
@@ -652,7 +652,7 @@ return Z})();
 function art(a,px){return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240"'+(px?' width="'+px+'" height="'+px*2/3+'"':'')+' aria-hidden="true">'+ART[a[0]][a[1]]+'</svg>'}
 
 /* 獎勵：以累計的打卡天數計算，讀哪一段都算；「全部完成」是新舊約每一段都讀完。
-   里程碑的四節經文引自臺灣福音書房《聖經恢復本》；每天、每週只列主題和經節，連到官網閱讀。 */
+   里程碑的四節經文引自臺灣福音書房《聖經恢復本》；每天、每週的經文由同工貼在資料庫的「獎勵經文」分頁。 */
 var DAILY=[
 ['主的話照亮今天的腳步。','詩篇 119:105','19/119'],
 ['人活著，要靠神的話得供應。','馬太福音 4:4','40/4'],
@@ -679,15 +679,17 @@ MILE=[
 [364,'全部完成','跑盡當跑的賽程','那美好的仗我已經打過了，當跑的賽程我已經跑盡了，當守的信仰我已經守住了。','提摩太後書 4:7','在聚會中見證這一年主話的供應。','55/4']];
 function tally(){var d=[],w=[];recs().filter(read).forEach(function(_,i){d.push(i+1);if(i%7===6)w.push((i+1)/7)});return{d:d,w:w,left:2*N-keys(S.done[0]).length-keys(S.done[1]).length}}
 function need(m,t){return m[0]===N?t.left:Math.max(0,m[0]-t.d.length)}
-function dayCard(n){var v=DAILY[(n-1)%DAILY.length];return{k:'每天的獎勵',t:'第 '+n+' 天打卡',v:v[0],r:v[1],u:v[2],a:DO[(n-1)%DO.length],g:[0,(n-1)%DAILY.length]}}
-function weekCard(w){var v=WEEKLY[(w-1)%WEEKLY.length];return{k:'每週的獎勵',t:'累計打卡 '+w*7+' 天',v:v[0],r:v[1],u:v[2],a:'從這週的亮光選一點，在小排或晨興時分享。',g:[1,(w-1)%WEEKLY.length]}}
-function mileCard(m){return{k:m[1]+'的獎勵',t:m[2],v:m[3],r:m[4],a:m[5],u:m[6],big:1,g:[2,MILE.indexOf(m)]}}
+// 有恢復本經文就顯示經文，還沒有就顯示短句
+function fv(c){var t=(S.verses||{})[c.r];if(t){c.v=t;c.full=1}return c}
+function dayCard(n){var v=DAILY[(n-1)%DAILY.length];return fv({k:'每天的獎勵',t:'第 '+n+' 天打卡',v:v[0],r:v[1],u:v[2],a:DO[(n-1)%DO.length],g:[0,(n-1)%DAILY.length]})}
+function weekCard(w){var v=WEEKLY[(w-1)%WEEKLY.length];return fv({k:'每週的獎勵',t:'累計打卡 '+w*7+' 天',v:v[0],r:v[1],u:v[2],a:'從這週的亮光選一點，在小排或晨興時分享。',g:[1,(w-1)%WEEKLY.length]})}
+function mileCard(m){return{k:m[1]+'的獎勵',t:m[2],v:m[3],r:m[4],a:m[5],u:m[6],big:1,full:1,g:[2,MILE.indexOf(m)]}}
 // 比較打卡前後，只拿出這次新得到的；最大的放前面
 function earned(a,b){var c=[];MILE.forEach(function(m){if(need(m,a)&&!need(m,b))c.unshift(mileCard(m))});
   b.w.filter(function(x){return a.w.indexOf(x)<0}).reverse().forEach(function(x){c.push(weekCard(x))});
   b.d.filter(function(x){return a.d.indexOf(x)<0}).reverse().forEach(function(x){c.push(dayCard(x))});return c}
 function showCard(c,more){var x=$('#award');if(!x)return;if(S.kid){c=c.kid?c:kidCard(c);more=(more||[]).map(kidCard)}
-  x.innerHTML='<section class="award" tabindex="-1">'+(S.kid?conf():'')+'<div class="art">'+art(c.g)+'</div><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+c.v+'</blockquote><cite><a href="'+RV+c.u+'" target="_blank" rel="noopener">'+(c.big&&!c.kid?c.r+'（恢復本）':'讀恢復本 '+c.r)+'</a></cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+(S.up>=0?'<p class="up">'+ART.f.cup(S.up)+'<span>得到'+CUP[S.up][1]+'！</span></p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
+  x.innerHTML='<section class="award" tabindex="-1">'+(S.kid?conf():'')+'<div class="art">'+art(c.g)+'</div><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+esc(c.v)+'</blockquote><cite><a href="'+RV+c.u+'" target="_blank" rel="noopener">'+(c.full&&!c.kid?c.r+'（恢復本）':'讀恢復本 '+c.r)+'</a></cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+(S.up>=0?'<p class="up">'+ART.f.cup(S.up)+'<span>得到'+CUP[S.up][1]+'！</span></p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
   $('#cx').onclick=function(){x.innerHTML=''};$('#sv').onclick=function(){picture(c)}}
 function picture(c){
   var W=1080,H=1500,cv=document.createElement('canvas'),g=cv.getContext('2d'),se=c.kid?'"Huninn","Noto Sans TC",sans-serif':'"Noto Serif TC",serif',sa=c.kid?se:'"Noto Sans TC",sans-serif',w0=c.kid?'#5b3a34':'#fff',w1=c.kid?'#85594d':'#f0d9a0';cv.width=W;cv.height=H;
@@ -697,7 +699,7 @@ function picture(c){
     function wrap(t,f,x,y,w,lh){g.font=f;var l='';t.split('').forEach(function(ch){if(g.measureText(l+ch).width>w&&'，。；！？：'.indexOf(ch)<0){g.fillText(l,x,y);y+=lh;l=ch}else l+=ch});g.fillText(l,x,y);return y+lh}
     g.fillStyle=w1;g.font='400 38px '+sa;g.fillText(c.k,90,815);
     g.fillStyle=w0;var y=wrap(c.t,(c.kid?'400':'700')+' 80px '+se,90,920,900,100);y=wrap(c.v,(c.kid?'400':'600')+' 48px '+se,90,y+8,900,78);
-    g.fillStyle=w1;g.font='400 36px '+sa;g.fillText(c.big&&!c.kid?c.r+'（恢復本）':'請讀 '+c.r,90,y+4);
+    g.fillStyle=w1;g.font='400 36px '+sa;g.fillText(c.full&&!c.kid?c.r+'（恢復本）':'請讀 '+c.r,90,y+4);
     g.fillStyle=w0;g.font=(c.kid?'400':'700')+' 48px '+sa;g.fillText(S.me.name,90,H-120);g.font='400 32px '+sa;g.fillText(BOOT.title+'　'+BOOT.today.replace(/-/g,'/'),90,H-62);
     cv.toBlob(function(b){var n='讀經獎勵_'+c.t.replace(/\s/g,'')+'.png',f;try{f=new File([b],n,{type:'image/png'})}catch(e){}
       if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent))return navigator.share({files:[f]}).catch(function(){});
