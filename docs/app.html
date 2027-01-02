@@ -693,7 +693,7 @@ function earned(a,b){var c=[];MILE.forEach(function(m){if(need(m,a)&&!need(m,b))
   b.w.filter(function(x){return a.w.indexOf(x)<0}).reverse().forEach(function(x){c.push(weekCard(x))});
   b.d.filter(function(x){return a.d.indexOf(x)<0}).reverse().forEach(function(x){c.push(dayCard(x))});return c}
 function showCard(c,more){var x=$('#award');if(!x)return;if(S.kid){c=c.kid?c:kidCard(c);more=(more||[]).map(kidCard)}
-  x.innerHTML='<section class="award" tabindex="-1">'+(S.kid?conf():'')+'<div class="art">'+art(c.g)+'</div><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+esc(c.v)+'</blockquote><cite><a href="'+RV+c.u+'" target="_blank" rel="noopener">'+(c.full&&!c.kid?c.r+'（恢復本）':'讀恢復本 '+c.r)+'</a></cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+(S.up>=0?'<p class="up">'+ART.f.cup(S.up)+'<span>'+(S.up?'升級為':'種下')+'「'+CUP[S.up][1]+'」！</span></p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
+  x.innerHTML='<section class="award" tabindex="-1">'+(S.kid?conf():'')+'<div class="art">'+art(c.g)+'</div><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+esc(c.v)+'</blockquote><cite><a href="'+RV+c.u+'" target="_blank" rel="noopener">'+(c.full?c.r+'（恢復本）':'讀恢復本 '+c.r)+'</a></cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+(S.up>=0?'<p class="up">'+ART.f.cup(S.up)+'<span>'+(S.up?'升級為':'種下')+'「'+CUP[S.up][1]+'」！</span></p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
   $('#cx').onclick=function(){x.innerHTML=''};$('#sv').onclick=function(){picture(c)}}
 function picture(c){
   var W=1080,H=1500+Math.max(0,Math.ceil(c.v.length/17)-3)*78,cv=document.createElement('canvas'),g=cv.getContext('2d'),se=c.kid?'"Huninn","Noto Sans TC",sans-serif':'"Noto Serif TC",serif',sa=c.kid?se:'"Noto Sans TC",sans-serif',w0=c.kid?'#5b3a34':'#fff',w1=c.kid?'#85594d':'#f0d9a0';cv.width=W;cv.height=H;
@@ -703,7 +703,7 @@ function picture(c){
     function wrap(t,f,x,y,w,lh){g.font=f;var l='';t.split('').forEach(function(ch){if(g.measureText(l+ch).width>w&&'，。；！？：'.indexOf(ch)<0){g.fillText(l,x,y);y+=lh;l=ch}else l+=ch});g.fillText(l,x,y);return y+lh}
     g.fillStyle=w1;g.font='400 38px '+sa;g.fillText(c.k,90,815);
     g.fillStyle=w0;var y=wrap(c.t,(c.kid?'400':'700')+' 80px '+se,90,920,900,100);y=wrap(c.v,(c.kid?'400':'600')+' 48px '+se,90,y+8,900,78);
-    g.fillStyle=w1;g.font='400 36px '+sa;g.fillText(c.full&&!c.kid?c.r+'（恢復本）':'請讀 '+c.r,90,y+4);
+    g.fillStyle=w1;g.font='400 36px '+sa;g.fillText(c.full?c.r+'（恢復本）':'請讀 '+c.r,90,y+4);
     g.fillStyle=w0;g.font=(c.kid?'400':'700')+' 48px '+sa;g.fillText(S.me.name,90,H-120);g.font='400 32px '+sa;g.fillText(BOOT.title+'　'+BOOT.today.replace(/-/g,'/'),90,H-62);
     cv.toBlob(function(b){var n='讀經獎勵_'+c.t.replace(/\s/g,'')+'.png',f;try{f=new File([b],n,{type:'image/png'})}catch(e){}
       if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent))return navigator.share({files:[f]}).catch(function(){});
@@ -721,12 +721,13 @@ function album(h,g,got,A){var L=A.map(function(_,i){return got.filter(function(n
   return'<h3>'+h+'<small>收集到 '+c+' / '+A.length+' 張</small></h3><div class="album">'+L.map(function(n,i){return n?'<button data-a="'+g+','+n+'" aria-label="第 '+n+(g?' 週':' 天')+'的圖卡">'+art([g,i])+'</button>':'<i></i>'}).join('')+'</div>'}
 
 /* 兒童版：登入、紀錄和獎勵都與一般版共用，只換成簡單活潑的畫面。圖像只用小綿羊、動植物和日常物品 */
+// 讀不到恢復本經文時才用的短句
 var KV=[['神的話像一盞小燈，照亮我的路！','身體要吃麵包，心裡要吃神的話！','神的話甜甜的，比蜂蜜還甜！','神的話有生命，讓我像小苗，一天比一天高！','主啊，開我的眼睛，讓我看見奇妙的事！','把神的話吃進心裡，心裡好歡喜！','打開神的話，亮光就照進來！','把神的話藏在心裡，當作寶貝！','聽見主的話，我的心暖暖的！','早上想，晚上想，我好愛神的話！','神的話是活的，天天幫助我！'],
 ['白天想，晚上想，愛神話語的人有福了！','我像小葡萄，要連在主這棵葡萄樹上！','神的話讓我心裡快樂，眼睛亮亮的！','天天喝話語的奶，我就一天比一天強壯！','主在我裡面動工，祂一定會完成！'],
 ['我像溪水旁的小樹，綠油油的，還結出好多水果！','聽主的話，又照著做，就像家蓋在磐石上，不怕風雨！','等候主就有新力量，像老鷹一樣飛起來！','我跑到終點了！謝謝主一路陪著我！']],
 KM=['溪水旁的小樹','磐石上的小屋','展翅的小老鷹','跑到終點了'],
 KD=['和家人一起禱告一句話。','把最喜歡的一句話，大聲念三遍！','畫一張圖，把今天讀的故事畫下來。','把今天的故事講給家人聽。'];
-function kidCard(c){var n=(c.t.match(/\d+/)||[0])[0],g=c.g[0],o={};for(var x in c)o[x]=c[x];o.kid=1;o.v=KV[g][c.g[1]];o.a=KD[(+n+c.g[1])%KD.length];
+function kidCard(c){var n=(c.t.match(/\d+/)||[0])[0],g=c.g[0],o={};for(var x in c)o[x]=c[x];o.kid=1;if(!o.full)o.v=KV[g][c.g[1]];o.a=KD[(+n+c.g[1])%KD.length];
   o.t=g===2?KM[c.g[1]]:g?'收集到 '+n+' 個印章！':'第 '+n+' 個印章！';o.k=g===2?c.k:g?'7 個印章的禮物':'今天的獎勵';return o}
 function conf(){var s='',C=['#f2727f','#ffd966','#5bb381','#9bd7ee','#a98bd6','#ffb347'];for(var i=0;i<22;i++)s+='<i style="left:'+(i*4.5+1)+'%;background:'+C[i%6]+';animation-delay:'+(i*7%11)/10+'s"></i>';return'<div class="conf" aria-hidden="true">'+s+'</div>'}
 function pet(m){var f=ART.f;return'<svg viewBox="-60 -70 120 156" aria-hidden="true"><g class="hop">'+f.sheep(0,0,1,m)+'</g></svg>'}
