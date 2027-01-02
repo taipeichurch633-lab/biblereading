@@ -380,13 +380,13 @@ function go(v){S.view=v;$('#me').hidden=v==='mine';say('');$$('#nav button').for
 
 /* 角色與級別 */
 var ROLE={'男':['摩西','亞伯拉罕','以撒','雅各','約瑟','大衛','但以理','撒母耳','以斯拉','彼得','保羅'],'女':['約基別','撒拉','利百加','底波拉','路得','哈拿','以斯帖','亞拿','抹大拉的馬利亞','伯大尼的馬利亞','百基拉']};
-var CUP=[[1,'玻璃盃','打卡 1 天'],[7,'銅盃','打卡 7 天'],[30,'銀盃','打卡 1 個月'],[91,'金盃','打卡 3 個月'],[182,'鑽石盃','打卡 6 個月'],[273,'寶石盃','打卡 9 個月'],[N,'皇冠盃','全部讀完']];
-// 前六級看累計打卡天數，皇冠盃要新舊約每一段都讀完。還沒打卡傳回 -1
+var CUP=[[1,'信心種子','1 天以上'],[7,'生命萌芽','7 天以上'],[30,'青翠幼苗','1 個月以上'],[91,'扎根小樹','3 個月以上'],[182,'茁壯大樹','6 個月以上'],[273,'滿樹開花','9 個月以上'],[N,'豐盛結果','全部完成']];
+// 前六級看累計打卡天數，豐盛結果要新舊約每一段都讀完。還沒打卡傳回 -1
 function level(days,left){if(!left)return 6;for(var i=5;i>=0;i--)if(days>=CUP[i][0])return i;return-1}
 function myLevel(){var t=tally();return level(t.d.length,t.left)}
 function badge(){var v=myLevel();$('#av').innerHTML=ART.f.who(S.me.role)+(S.me.role?'':'<small>選角色</small>');$('#lv').innerHTML=v<0?'':ART.f.cup(v)+'<small>'+CUP[v][1]+'</small>'}
 function shelf(){var t=tally(),C=t.d.length,v=level(C,t.left),q=v<5?CUP[v+1]:null;
-  return'<h2>'+(S.kid?'我的獎盃':'打卡級別')+'</h2><p>'+(v<0?'第一次打卡，就得到玻璃盃。':'現在是'+CUP[v][1]+(v===6?'，新舊約都讀完了，感謝主！':q?'，再打卡 '+(q[0]-C)+' 天就是'+q[1]+'。':'，新舊約全部讀完就是皇冠盃。'))+'</p><ol class="cups">'+CUP.map(function(x,i){return'<li'+(i<=v?' class="y"':'')+(i===v?' aria-current="true"':'')+'>'+ART.f.cup(i)+'<b>'+x[1]+'</b><small>'+x[2]+'</small></li>'}).join('')+'</ol>'}
+  return'<h2>'+(S.kid?'我的小樹':'打卡級別')+'</h2><p>'+(v<0?'第一次打卡，就種下信心種子。':'現在是'+CUP[v][1]+(v===6?'，新舊約都讀完了，感謝主！':q?'，再打卡 '+(q[0]-C)+' 天就是'+q[1]+'。':'，新舊約全部讀完就是豐盛結果。'))+'</p><ol class="cups">'+CUP.map(function(x,i){return'<li'+(i<=v?' class="y"':'')+(i===v?' aria-current="true"':'')+'>'+ART.f.cup(i)+'<b>'+x[1]+'</b><small>'+x[2]+'</small></li>'}).join('')+'</ol>'}
 function pick(box,g,r,fn){g=g||'';box.innerHTML='<div class="seg">'+['男','女'].map(function(x){return'<button type="button" data-g="'+x+'" aria-pressed="'+(x===g)+'">'+x+'生</button>'}).join('')+'</div>'+(g?'<div class="roles">'+ROLE[g].map(function(n){return'<button type="button" data-r="'+n+'" aria-pressed="'+(n===r)+'">'+ART.f.who(n)+'<span>'+n+'</span></button>'}).join('')+'</div>':'');
   $$('[data-g]',box).forEach(function(b){b.onclick=function(){if(b.dataset.g!==g){fn(b.dataset.g,'');pick(box,b.dataset.g,'',fn)}$('[data-g="'+b.dataset.g+'"]',box).focus()}});
   $$('[data-r]',box).forEach(function(b){b.onclick=function(){fn(g,b.dataset.r);$$('[data-r]',box).forEach(function(x){x.setAttribute('aria-pressed',x===b)})}})}
@@ -582,7 +582,7 @@ bg('#a9bfd6')+cloud(70,46,1.15,'#e3ebf4')+face(74,50,.9,2)+cloud(290,42,1.05,'#e
 bg('#ffe2b8')+e(180,118,104,98,'#fff2d6')+cloud(54,190,1.25)+cloud(308,196,1.35)+soft(60,48,1)+soft(304,40,1)+at(180,128,1.18,o('M-34 -8Q-58 -58 -124 -62Q-132 -50 -118 -42Q-128 -32 -110 -24Q-116 -12 -98 -8Q-100 6 -80 4Q-62 24 -32 22Z',B)+o('M34 -8Q58 -58 124 -62Q132 -50 118 -42Q128 -32 110 -24Q116 -12 98 -8Q100 6 80 4Q62 24 32 22Z',B)+o('M-15 48L-24 72L-8 65L0 75L8 65L24 72L15 48Z',C)+e(0,18,39,41,B,4)+e(0,28,23,26,'#e8bf94')+fl([[-20,-34,20],[20,-34,20],[0,-44,24],[-14,-18,18],[14,-18,18],[0,-26,26]],'#fff')+e(-24,-15,7,4.5,'#ff8f9c',0,.75)+e(24,-15,7,4.5,'#ff8f9c',0,.75)+e(-14,-28,5.5,7,Q)+e(14,-28,5.5,7,Q)+e(-12,-31,2,2.5,'#fff')+e(16,-31,2,2.5,'#fff')+o('M-9 -19Q0 -26 9 -19Q6 -6 0 -4Q-6 -6 -9 -19Z',A)+l('M-12 56V64M12 56V64',A,6))+stars([[40,112,7],[322,112,7],[180,22,6]]),
 bg('#bfe6f2')+rays(180,110,'#d6f0f8')+p('M0 190Q180 160 360 190V240H0Z',G)+p('M122 180H238L296 240H64Z','#f59ba3')+l('M161 182L140 240M199 182L220 240',C,5)+l('M40 214V70M320 214V70',Q,13)+l('M40 214V70M320 214V70',C,6)+o('M34 40H326V74H34Z',R,5)+[58,94,130,166,202,238,274,304].map(function(x,i){return i%2?star(x,57,8,C):heart(x,58,.27,Y)}).join('')+sheep(180,145,1.06,1,CROWN)+o('M36 176Q100 196 148 184L152 200Q100 212 36 192ZM324 176Q260 196 212 184L208 200Q260 212 324 192Z',Y)+[[76,100,R],[108,122,A],[88,146,M],[262,98,V],[286,126,R],[252,140,A],[66,126,V],[300,150,M]].map(function(q){return e(q[0],q[1],5,5,q[2])}).join('')
 ],lamp(0,0,.92,1)];
-/* 角色頭像（120x120）與級別獎盃（100x100），都是原創 Q 版圖 */
+/* 角色頭像（120x120）與級別圖像（100x100），都是原創 Q 版圖 */
 function bod(c,d){return o('M20 124Q22 92 60 90Q98 92 100 124Z',c)+(d?o('M46 91L60 108L74 91Z',d,3):'')}
 function hd(s){return e(31,60,6,7,s||'#ffe0c8',3.5)+e(89,60,6,7,s||'#ffe0c8',3.5)+e(60,57,30,28,s||'#ffe0c8',3.5)}
 function hS(c){return o('M28 56Q24 21 60 21Q96 21 92 56Q86 43 76 40Q60 47 45 38Q34 43 28 56Z',c,3.5)}
@@ -622,18 +622,21 @@ var WHO={
 '百基拉':['#e0f0df',function(){return hL('#5c3a28')+bod('#5b8f4e','#ffd966')+hd()+hF('#5c3a28')+o('M29 44Q60 20 91 44L90 52Q60 32 30 52Z',R,3)+face(60,58,.9,0)+tent(92,102,.72,'#f2b56b')+l('M14 92L30 116',Q,5)+l('M14 92L30 116','#dfe6ee',2.4)+l('M14 92Q2 104 16 116',R,2.5)}]
 };
 function who(n){var w=WHO[n],id='w'+(who.i=(who.i||0)+1);return'<svg class="who" viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="'+id+'"><rect width="120" height="120" rx="26"/></clipPath></defs><g clip-path="url(#'+id+')">'+p('M0 0H120V120H0Z',w?w[0]:'#d9f2fb')+(w?w[1]():hill(86,'#a9dc97')+sheep(60,62,.72,0))+'</g></svg>'}
-// 0 玻璃 1 銅 2 銀 3 金 4 鑽石 5 寶石 6 皇冠
+// 級別：同一棵樹從種子長到結果。0 種子 1 萌芽 2 幼苗 3 小樹 4 大樹 5 開花 6 結果
 function cup(i){
-  var c=['#d9f4fb','#d08a52','#d5dbe3','#ffcf4d','#a9ecf7','#ffcf4d','#ffcf4d'][i],d=['#b5e3f0','#a8663a','#aab4c2','#e0a52a','#6fcfe3','#e0a52a','#e0a52a'][i],s='';
-  if(i===0)s=o('M30 16H70Q74 50 50 56Q26 50 30 16Z',c)+p('M32 32Q50 26 68 32Q67 48 50 53Q33 48 32 32Z','#8fd6ee',.75)+o('M46 56H54V76H46Z',c)+o('M32 76H68Q68 86 50 86Q32 86 32 76Z',c)+l('M38 22Q37 32 41 40','#fff',4);
-  else{
-    s=l('M28 26Q8 24 14 42Q18 54 34 52M72 26Q92 24 86 42Q82 54 66 52',Q,10)+l('M28 26Q8 24 14 42Q18 54 34 52M72 26Q92 24 86 42Q82 54 66 52',d,4)+
-    o('M24 16H76Q78 58 50 62Q22 58 24 16Z',c)+p('M66 19H73Q74 48 56 57Q66 44 66 19Z',d,.8)+o('M44 62H56V74H44Z',d)+o('M30 74H70V88H30Z',i>4?'#8a4fa8':c)+l('M33 24Q33 36 39 44','#ffffffcc',4);
-    if(i<4)s+=star(50,36,10,i===3?'#fff6d6':'#ffffffcc');
-    if(i===4)s+=o('M38 28H62L68 36L50 54L32 36Z','#eafcff',3)+l('M32 36H68M44 36L50 54L56 36L50 28L44 36','#6fcfe3',2.5)+star(84,12,5,'#fff')+star(14,14,4,'#fff');
-    if(i===5)s+=e(50,34,8,9,R,3)+e(34,32,5,6,'#5bb381',2.5)+e(65,32,5,6,'#4f8fe0',2.5)+e(50,51,4,4,V,2.5)+e(40,81,3.5,3.5,Y,2)+e(50,81,3.5,3.5,W,2)+e(60,81,3.5,3.5,R,2);
-    if(i===6)s=l('M18 86Q-2 60 12 34M82 86Q102 60 88 34',M,4)+[[10,46,-110],[8,60,-150],[14,74,-170],[90,46,-70],[92,60,-30],[86,74,-10]].map(function(q){return leaf(q[0],q[1],q[2],.34,G)}).join('')+at(50,14,1,'')+s+at(50,14,.86,o('M-25 10L-31 -14L-13 -3L0 -20L13 -3L31 -14L25 10Z','#fff0b0',4)+e(0,3,4,4,R)+e(-13,4,3,3,M)+e(13,4,3,3,'#4f8fe0')+e(-31,-16,3.5,3.5,R,2)+e(0,-22,3.5,3.5,R,2)+e(31,-16,3.5,3.5,R,2))+heart(50,40,.34,R,5)}
-  return'<svg class="cup" viewBox="-6 -12 112 104" aria-hidden="true">'+s+'</svg>'}
+  var bgc=['#f6e3c8','#e4f4cf','#d3efd6','#cdebf7','#bfe3f5','#ffe1ea','#ffe394'][i],L='#a5d86e',K='#4fa765',soil=function(y,r){return o('M'+(50-r)+' 82Q'+(50-r*.7)+' '+y+' 50 '+y+'Q'+(50+r*.7)+' '+y+' '+(50+r)+' 82Q50 92 '+(50-r)+' 82Z','#a8714b',3.5)},
+  two=function(x,y,k,f,a){return leaf(x,y,-a,k,f)+'<g transform="translate('+2*x+' 0) scale(-1 1)">'+leaf(x,y,-a,k,f)+'</g>'},
+  trunk=function(w,y){return o('M'+(50-w)+' '+y+'Q'+(50-w*.8)+' 70 '+(50-w*2.4)+' 82Q'+(50-w)+' 79 50 84Q'+(50+w)+' 79 '+(50+w*2.4)+' 82Q'+(50+w*.8)+' 70 '+(50+w)+' '+y+'Z',B,3.5)},
+  id='k'+(cup.n=(cup.n||0)+1),big=function(f){return trunk(8,50)+fl([[22,40,14],[78,40,14],[27,20,15],[73,20,15],[50,10,17],[50,34,22],[36,46,12],[64,46,12]],f)},s='';
+  if(i===0)s=soil(66,38)+o('M50 10C66 24 76 38 72 54C69 67 60 72 50 72C40 72 31 67 28 54C24 38 34 24 50 10Z','#c98a4f',4)+p('M50 16C40 27 33 38 34 50C36 40 42 28 50 16Z','#e9b67c')+face(50,50,.78,1);
+  if(i===1)s=l('M50 62Q48 46 50 34',Q,9)+l('M50 62Q48 46 50 34',M,4)+two(50,36,.95,L,24)+soil(54,36)+face(50,69,.62,1);
+  if(i===2)s=l('M50 66V8',Q,8.5)+l('M50 66V8',M,3.8)+two(50,50,.72,K,8)+two(50,32,.8,M,18)+two(50,13,.66,L,42)+soil(62,34)+face(50,74,.5,1);
+  if(i===3)s=trunk(5.5,52)+fl([[35,36,14],[65,36,14],[50,22,17],[50,42,15]],G)+face(50,33,.74,1);
+  if(i===4)s=big(M)+p('M24 14Q34 2 48 1Q36 9 30 20Z','#8fd19e')+face(50,30,.95,1);
+  if(i===5)s=big('#9ad6a0')+[[17,42],[31,13],[50,3],[70,14],[83,41],[35,53],[65,53]].map(function(q,k){for(var a=0,t='';a<5;a++)t+=e(+(q[0]+5*Math.cos(a*1.257-1.57)).toFixed(1),+(q[1]+5*Math.sin(a*1.257-1.57)).toFixed(1),4.4,4.4,k%2?'#ffc2d1':'#ff8fab',1.6);return t+e(q[0],q[1],2.8,2.8,Y)}).join('')+face(50,29,.92,1)+e(14,66,3.2,2.2,'#ff8fab')+e(86,62,3.2,2.2,'#ff8fab')+e(80,76,3,2,'#ffc2d1');
+  if(i===6)s=[0,1,2,3,4,5,6,7].map(function(k){var a=k*.785+.39;return p('M50 40L'+(50+49*Math.cos(a-.17)).toFixed(1)+' '+(40+49*Math.sin(a-.17)).toFixed(1)+'L'+(50+49*Math.cos(a+.17)).toFixed(1)+' '+(40+49*Math.sin(a+.17)).toFixed(1)+'Z','#fff2c4')}).join('')+big(M)+[[18,43],[31,14],[51,3],[71,15],[82,42],[35,52],[65,52]].map(function(q){return l('M'+q[0]+' '+(q[1]-6)+'q1 -4 4 -5',Q,2.4)+e(q[0],q[1],6.8,6.5,'#f0505f',2.6)+e(q[0]-2.2,q[1]-2.4,1.7,1.4,'#ffd0d3')}).join('')+face(50,29,.92,1)+star(8,8,5,'#fff')+star(92,10,4,'#fff')+star(95,68,4.5,'#fff');
+  if(i>3)s=at(50,42,.9,'<g transform="translate(-50 -42)">'+s+'</g>');
+  return'<svg class="cup" viewBox="-6 -12 112 104" aria-hidden="true"><defs><clipPath id="'+id+'"><circle cx="50" cy="40" r="49"/></clipPath></defs><g clip-path="url(#'+id+')">'+e(50,40,49.5,49.5,bgc)+s+'</g>'+e(50,40,49.5,49.5,'none',3.2)+'</svg>'}
 // 讀、聽、對照
 var ICO=[o('M8 20Q28 10 50 22Q72 10 92 20V74Q72 66 50 78Q28 66 8 74Z','#fff',5)+l('M50 22V78M20 34Q30 30 40 35M20 47Q30 43 40 48M60 35Q70 30 80 34M60 48Q70 43 80 47',Q,4),
 o('M12 36H30L54 14V82L30 60H12Z','#ffd966',5)+l('M66 34Q76 48 66 62M78 22Q98 48 78 74',Q,6),
@@ -690,7 +693,7 @@ function earned(a,b){var c=[];MILE.forEach(function(m){if(need(m,a)&&!need(m,b))
   b.w.filter(function(x){return a.w.indexOf(x)<0}).reverse().forEach(function(x){c.push(weekCard(x))});
   b.d.filter(function(x){return a.d.indexOf(x)<0}).reverse().forEach(function(x){c.push(dayCard(x))});return c}
 function showCard(c,more){var x=$('#award');if(!x)return;if(S.kid){c=c.kid?c:kidCard(c);more=(more||[]).map(kidCard)}
-  x.innerHTML='<section class="award" tabindex="-1">'+(S.kid?conf():'')+'<div class="art">'+art(c.g)+'</div><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+esc(c.v)+'</blockquote><cite><a href="'+RV+c.u+'" target="_blank" rel="noopener">'+(c.full&&!c.kid?c.r+'（恢復本）':'讀恢復本 '+c.r)+'</a></cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+(S.up>=0?'<p class="up">'+ART.f.cup(S.up)+'<span>得到'+CUP[S.up][1]+'！</span></p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
+  x.innerHTML='<section class="award" tabindex="-1">'+(S.kid?conf():'')+'<div class="art">'+art(c.g)+'</div><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+esc(c.v)+'</blockquote><cite><a href="'+RV+c.u+'" target="_blank" rel="noopener">'+(c.full&&!c.kid?c.r+'（恢復本）':'讀恢復本 '+c.r)+'</a></cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+(S.up>=0?'<p class="up">'+ART.f.cup(S.up)+'<span>'+(S.up?'升級為':'種下')+'「'+CUP[S.up][1]+'」！</span></p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
   $('#cx').onclick=function(){x.innerHTML=''};$('#sv').onclick=function(){picture(c)}}
 function picture(c){
   var W=1080,H=1500+Math.max(0,Math.ceil(c.v.length/17)-3)*78,cv=document.createElement('canvas'),g=cv.getContext('2d'),se=c.kid?'"Huninn","Noto Sans TC",sans-serif':'"Noto Serif TC",serif',sa=c.kid?se:'"Noto Sans TC",sans-serif',w0=c.kid?'#5b3a34':'#fff',w1=c.kid?'#85594d':'#f0d9a0';cv.width=W;cv.height=H;
