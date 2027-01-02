@@ -14,7 +14,7 @@ var CONFIG = {
   TITLE: '2027 一年讀經一遍',
   YEAR: 2027,
   TZ: 'Asia/Taipei',
-  // 登記通關碼。留空 = 任何拿到網址的人都能登記並看到全體名單。
+  // 登記通關碼。留空 = 任何拿到網址的人都能登記並看到「彼此激勵」（姓名已遮住）。
   JOIN_CODE: ''
 };
 
@@ -25,9 +25,17 @@ var CARE = [CARE_NONE, '需要同伴為我代禱', '希望有人陪我一起讀�
 var HOURS = [5, 6, 7, 8, 12, 18, 20, 21, 22];
 
 var T_USER = '聖徒', T_LOG = '打卡紀錄', T_PLAN = '讀經進度表', T_CARE = '代禱關心', T_LOGIN = '社群帳號', T_AWARD = '獎勵名單';
-var H_USER = ['聖徒ID', '姓名', 'Email', '每日提醒', '提醒時間(時)', '登記時間', '最後提醒日'];
+var H_USER = ['聖徒ID', '姓名', 'Email', '每日提醒', '提醒時間(時)', '登記時間', '最後提醒日', '性別', '角色'];
 var H_LOG = ['聖徒ID', '日期', '完成狀況', '舊約天數', '新約天數', '姓名', 'Email', '舊約進度', '新約進度',
-  '狀況說明', '代禱與關心', '關心說明', '經節或亮光', '首次打卡時間', '最後更新時間'];
+  '狀況說明', '代禱與關心', '關心說明', '經節或亮光', '首次打卡時間', '最後更新時間', '分享的亮光', '分享的需要'];
+
+/** 可以選的角色。網頁的 WHO 要用同樣的名稱。 */
+var ROLES = {
+  '男': ['摩西', '亞伯拉罕', '以撒', '雅各', '約瑟', '大衛', '但以理', '撒母耳', '以斯拉', '彼得', '保羅'],
+  '女': ['約基別', '撒拉', '利百加', '底波拉', '路得', '哈拿', '以斯帖', '亞拿', '抹大拉的馬利亞', '伯大尼的馬利亞', '百基拉']
+};
+/** 會在「彼此激勵」顯示成圖示的需要。 */
+var NEEDS = { '需要同伴為我代禱': '代禱', '希望有人陪我一起讀經': '陪讀' };
 
 var H_LOGIN = ['帳號識別碼', '聖徒ID', '平台', '綁定時間'];
 
@@ -65,7 +73,7 @@ function setup() {
     ss.setSpreadsheetTimeZone(CONFIG.TZ);
 
     var u = ss.getSheets()[0].setName(T_USER);
-    header_(u, H_USER, [110, 110, 230, 80, 100, 150, 110]);
+    header_(u, H_USER, [110, 110, 230, 80, 100, 150, 110, 60, 130]);
     var g = ss.insertSheet(T_LOG);
     header_(g, H_LOG, [110, 100, 90, 90, 90, 110, 220, 220, 220, 160, 220, 200, 360, 150, 150]);
     var c = ss.insertSheet(T_CARE);
@@ -139,7 +147,7 @@ function doPost(e) {
   var api = {
     boot: boot_, register: register, load: load, getRecord: getRecord, myNotes: myNotes,
     login: login, sendLink: sendLink,
-    saveRecord: saveRecord, setRemind: setRemind, dashboard: dashboard, bindAccount: bindAccount
+    saveRecord: saveRecord, setRemind: setRemind, setRole: setRole, dashboard: dashboard, bindAccount: bindAccount
   };
   var out;
   try {
@@ -262,7 +270,7 @@ function bindAccount(key, ticket) {
 
 /**
  * 用姓名或 Email 直接進入。同名的人要再輸入 Email 才分得出是誰。
- * 姓名在「全體」頁是公開的，所以這樣進入不顯示代禱、亮光和完整 Email，也不能綁定帳號；
+ * 知道姓名就能這樣進入，所以不顯示代禱、亮光和完整 Email，也不能綁定帳號；
  * 從信箱的專屬連結或社群帳號進入才看得到。
  */
 function login(who, email) {
@@ -300,7 +308,7 @@ function linkMail_(u) {
   cache.put(ck, '1', 300);
 }
 
-function register(name, email, remind, hour, code, ticket, share) {
+function register(name, email, remind, hour, code, ticket, share, gender, role) {
   name = clip_(name, 30);
   email = clip_(email, 120).toLowerCase();
   if (!name) throw new Error('請填寫姓名。');
@@ -319,7 +327,8 @@ function register(name, email, remind, hour, code, ticket, share) {
       return { user: old, isNew: false, same: same };
     }
     var id = 'U' + Utilities.getUuid().replace(/-/g, '').slice(0, 12);
-    sheet_(T_USER).appendRow([text_(id), text_(name), text_(email), remind ? '是' : '否', hour_(hour), new Date(), '']);
+    sheet_(T_USER).appendRow([text_(id), text_(name), text_(email), remind ? '是' : '否', hour_(hour), new Date(), ''].concat(role_(gender, role)));
+    titles_(T_USER, H_USER, 8);
     if (soc) bind_(soc, id);
     return { user: findUser_(function (u) { return u.id === id; }), isNew: true };
   });
@@ -354,7 +363,7 @@ function load(key) { return load_(auth_(key)); }
 function load_(u) {
   return {
     today: today_(),
-    me: { name: u.name, email: u.lite ? mask_(u.email) : u.email, lite: !!u.lite, remind: u.remind, hour: u.hour },
+    me: { name: u.name, email: u.lite ? mask_(u.email) : u.email, lite: !!u.lite, remind: u.remind, hour: u.hour, gender: u.gender, role: u.role },
     linked: accounts_().filter(function (a) { return a.id === u.id; }).map(function (a) { return a.p; }),
     bind: u.lite ? [] : socialLinks_(u.id),
     records: scan_().filter(function (r) { return r.id === u.id; })
@@ -368,6 +377,8 @@ function getRecord(key, date) {
   var hit = scan_().filter(function (r) { return r.id === u.id && r.d === String(date); })[0];
   if (!hit) return null;
   var r = detail_(hit.row);
+  delete r.shared;
+  delete r.needs;
   if (u.lite) {
     r.kept = !!(r.note || r.cNote || r.sNote || r.care.some(function (c) { return c !== CARE_NONE; }));
     if (r.kept) { r.note = r.cNote = r.sNote = ''; r.care = []; }
@@ -410,13 +421,21 @@ function saveRecord(key, rec) {
   if (care.indexOf('其他') >= 0 && !cNote) throw new Error('請填寫代禱或關心的「其他」說明。');
   if (care[0] === CARE_NONE) cNote = '';
 
+  // 只有新版打卡頁會送出 share（頁面上已說明會公開）；舊的紀錄沒有，就不會出現在「彼此激勵」。
+  var told = typeof rec.share === 'boolean';
+  var shared = !told ? (old ? old.shared : '') : !rec.share ? '' :
+    [old ? old.shared : '', clip_(rec.note, 3000)].filter(String).join('\n').slice(0, 9000);
+  var needs = (!told || !(rec.care || []).length) && old ? old.needs :
+    told ? care.map(function (c) { return NEEDS[c]; }).filter(Boolean).join('、') : '';
+
   locked_(function () {
     var sh = sheet_(T_LOG), now = new Date();
     var hit = scan_().filter(function (r) { return r.id === u.id && r.d === date; })[0];
     var first = hit ? sh.getRange(hit.row, 14).getValue() : now;
     var verses = function (list, k) { return list.map(function (n) { return PLAN[n - 1][k]; }).join('；'); };
     var row = [u.id, date, rec.s, ot.join(','), nt.join(','), u.name, u.email, verses(ot, 0), verses(nt, 1),
-      sNote, care.join('、'), cNote, note].map(text_).concat([first, now]);
+      sNote, care.join('、'), cNote, note].map(text_).concat([first, now, text_(shared), text_(needs)]);
+    titles_(T_LOG, H_LOG, 16);
     sh.getRange(hit ? hit.row : sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
     SpreadsheetApp.flush();
     try { award_(u); } catch (err) { console.warn('獎勵名單未更新：' + err); }
@@ -453,33 +472,74 @@ function setRemind(key, on, hour) {
   return { remind: !!on, hour: hour_(hour) };
 }
 
-/** 全體儀表板。只回傳姓名與進度，不含 Email、代禱、亮光。 */
+/** 選擇或更換角色。 */
+function setRole(key, gender, role) {
+  var u = auth_(key), v = role_(gender, role);
+  if (!v[1]) throw new Error('請選一個角色。');
+  titles_(T_USER, H_USER, 8);
+  sheet_(T_USER).getRange(u.row, 8, 1, 2).setValues([v]);
+  clearBoard_();
+  return { gender: gender, role: role };
+}
+function role_(gender, role) {
+  var ok = ROLES.hasOwnProperty(gender);
+  return [text_(ok ? gender : ''), text_(ok && ROLES[gender].indexOf(role) >= 0 ? role : '')];
+}
+/** 舊的試算表沒有後來新增的欄位，第一次寫入時補上標題。 */
+function titles_(name, titles, from) {
+  var sh = sheet_(name);
+  if (!sh.getRange(1, from).getValue()) sh.getRange(1, from, 1, titles.length - from + 1).setValues([titles.slice(from - 1)]).setFontWeight('bold');
+}
+
+/** 姓名只留頭尾：陳○穎、王○。 */
+function maskName_(s) {
+  var a = Array.from(String(s).trim()), n = a.length;
+  return n < 2 ? '○' : n === 2 ? a[0] + '○' : a[0] + '○○○'.slice(0, Math.min(3, n - 2)) + a[n - 1];
+}
+
+/**
+ * 「彼此激勵」。姓名在這裡就先遮住，完整姓名、Email、關心說明都不會傳到網頁。
+ * 亮光只傳本人選擇分享的；代禱、陪讀只傳有沒有需要，不傳說明。
+ */
 function dashboard(key) {
-  auth_(key);
-  var cache = CacheService.getScriptCache(), ck = 'board_' + today_(), hit = cache.get(ck);
-  if (hit) return JSON.parse(hit);
-  var today = today_(), people = {}, order = [], daily = {}, statusToday = {};
-  users_().forEach(function (u) { people[u.id] = { name: u.name, ot: {}, nt: {}, last: '', today: '' }; order.push(u.id); });
-  scan_().forEach(function (r) {
-    var p = people[r.id];
+  var me = auth_(key), cache = CacheService.getScriptCache(), ck = 'board2_' + today_(), hit = cache.get(ck);
+  var out = hit ? JSON.parse(hit) : board_();
+  if (!hit) try { cache.put(ck, JSON.stringify(out), 300); } catch (err) { /* 人數太多超過快取上限時略過 */ }
+  out.people.forEach(function (p) { if (p.id === me.id) p.me = 1; delete p.id; });
+  return out;
+}
+function board_() {
+  var today = today_(), people = {}, order = [], daily = {}, statusToday = {}, logs = scan_(), sh = sheet_(T_LOG);
+  var open = logs.length ? sh.getRange(2, 16, sh.getLastRow() - 1, 2).getValues() : [];
+  var week = new Date(Date.parse(today + 'T00:00:00Z') - 6 * 864e5).toISOString().slice(0, 10);
+  users_().forEach(function (u) {
+    people[u.id] = { id: u.id, name: maskName_(u.name), role: u.role, ot: {}, nt: {}, days: 0, last: '', today: '', r: null, note: '', noteDay: '' };
+    order.push(u.id);
+  });
+  logs.forEach(function (r) {
+    var p = people[r.id], x = open[r.row - 2] || ['', ''];
     if (!p) return;
     daily[r.d] = (daily[r.d] || 0) + 1;
-    if (r.d > p.last) p.last = r.d;
+    if (r.d > p.last) { p.last = r.d; p.r = r; p.needs = String(x[1]); }
     if (r.d === today) { p.today = r.s; statusToday[r.s] = (statusToday[r.s] || 0) + 1; }
+    if (x[0] && r.d >= week && r.d > p.noteDay) { p.note = String(x[0]); p.noteDay = r.d; }
+    if (READ.indexOf(r.s) >= 0 && r.ot.length + r.nt.length) p.days++;
     if (r.s === '完成') {
       r.ot.forEach(function (n) { p.ot[n] = 1; });
       r.nt.forEach(function (n) { p.nt[n] = 1; });
     }
   });
-  var out = {
+  return {
     today: today, daily: daily, statusToday: statusToday,
     people: order.map(function (id) {
-      var p = people[id];
-      return { name: p.name, ot: Object.keys(p.ot).length, nt: Object.keys(p.nt).length, last: p.last, today: p.today };
+      var p = people[id], r = p.r || { s: '', ot: [], nt: [] }, few = function (l) { return l.slice(0, 3); };
+      return {
+        id: id, name: p.name, role: p.role, ot: Object.keys(p.ot).length, nt: Object.keys(p.nt).length, days: p.days,
+        last: p.last, today: p.today, s: r.s, lot: few(r.ot), lnt: few(r.nt), more: Math.max(0, r.ot.length - 3) + Math.max(0, r.nt.length - 3),
+        needs: p.needs ? p.needs.split('、') : [], note: p.note.length > 300 ? p.note.slice(0, 300) + '…' : p.note, noteDay: p.noteDay
+      };
     })
   };
-  try { cache.put(ck, JSON.stringify(out), 300); } catch (err) { /* 人數太多超過快取上限時略過 */ }
-  return out;
 }
 
 /* ───────── 每日提醒信（每小時自動執行） ───────── */
@@ -587,8 +647,8 @@ function rows_(name, cols) {
   return n > 0 ? sh.getRange(2, 1, n, cols).getValues() : [];
 }
 function users_() {
-  return rows_(T_USER, 7).map(function (r, i) {
-    return { row: i + 2, id: String(r[0]), name: String(r[1]), email: String(r[2]).toLowerCase(), remind: r[3] === '是', hour: hour_(r[4]), lastSent: ymd_(r[6]) };
+  return rows_(T_USER, 9).map(function (r, i) {
+    return { row: i + 2, id: String(r[0]), name: String(r[1]), email: String(r[2]).toLowerCase(), remind: r[3] === '是', hour: hour_(r[4]), lastSent: ymd_(r[6]), gender: String(r[7]), role: String(r[8]) };
   }).filter(function (u) { return u.id; });
 }
 function findUser_(fn) { return users_().filter(fn)[0] || null; }
@@ -601,7 +661,7 @@ function detail_(row) {
   var r = sheet_(T_LOG).getRange(row, 1, 1, H_LOG.length).getValues()[0];
   return {
     d: ymd_(r[1]), s: String(r[2]), ot: days_(r[3]), nt: days_(r[4]), otText: String(r[7]), ntText: String(r[8]),
-    sNote: String(r[9]), care: String(r[10]).split('、').filter(String), cNote: String(r[11]), note: String(r[12])
+    sNote: String(r[9]), care: String(r[10]).split('、').filter(String), cNote: String(r[11]), note: String(r[12]), share: !!r[15], shared: String(r[15]), needs: String(r[16])
   };
 }
 function days_(v) {
@@ -615,7 +675,7 @@ function locked_(fn) {
   if (!lock.tryLock(20000)) throw new Error('現在打卡的人較多，請稍候再按一次。');
   try { var out = fn(); SpreadsheetApp.flush(); return out; } finally { lock.releaseLock(); }
 }
-function clearBoard_() { CacheService.getScriptCache().remove('board_' + today_()); }
+function clearBoard_() { CacheService.getScriptCache().remove('board2_' + today_()); }
 function today_() { return Utilities.formatDate(new Date(), CONFIG.TZ, 'yyyy-MM-dd'); }
 function ymd_(v) { return v instanceof Date ? Utilities.formatDate(v, CONFIG.TZ, 'yyyy-MM-dd') : String(v || ''); }
 function dateOfDay_(n) { return new Date(Date.UTC(CONFIG.YEAR, 0, n)).toISOString().slice(0, 10); }
