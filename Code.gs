@@ -57,6 +57,15 @@ var SOCIAL = {
 
 var H_AWARD = ['獲得日期', '姓名', 'Email', '獎勵', '聖徒ID'];
 
+/** 每天、每週圖卡的經節。經文由同工貼在「獎勵經文」分頁，留空時圖卡顯示短句。 */
+var T_VERSE = '獎勵經文', H_VERSE = ['圖卡', '經節', '恢復本經文', '到官網查看'];
+var VERSES = [
+  ['詩篇 119:105', '19/119'], ['馬太福音 4:4', '40/4', '耶穌卻回答說，經上記著，“人活著不是單靠食物，乃是靠神口裏所出的一切話。”'], ['詩篇 119:103', '19/119'],
+  ['約翰福音 6:63', '43/6'], ['詩篇 119:18', '19/119'], ['耶利米書 15:16', '24/15'], ['詩篇 119:130', '19/119'], ['詩篇 119:11', '19/119'],
+  ['路加福音 24:32', '42/24'], ['詩篇 119:97', '19/119'], ['希伯來書 4:12', '58/4'],
+  ['詩篇 1:2', '19/1'], ['約翰福音 15:7', '43/15'], ['詩篇 19:10', '19/19'], ['彼得前書 2:2', '60/2'], ['腓立比書 1:6', '50/1']
+];
+
 /** 里程碑：累計讀完的天數（當天舊約、新約都完成才算一天）。網頁的 MILE 要用同樣的天數。 */
 var MILESTONES = [[30, '滿 1 個月'], [91, '滿 3 個月'], [182, '滿 6 個月'], [364, '全部完成']];
 
@@ -358,11 +367,32 @@ function register(name, email, remind, hour, code, ticket, share, gender, role) 
   return out;
 }
 
+/** 讀「獎勵經文」分頁，沒有就建立。修改後最多 5 分鐘會出現在網站。讀不到時不影響打卡。 */
+function verses_() {
+  try {
+    var cache = CacheService.getScriptCache(), hit = cache.get('verses');
+    if (hit) return JSON.parse(hit);
+    if (!sheet_(T_VERSE)) locked_(function () {
+      if (sheet_(T_VERSE)) return;
+      var sh = ss_.insertSheet(T_VERSE);
+      header_(sh, H_VERSE, [70, 130, 620, 330]);
+      sh.getRange(2, 1, VERSES.length, 4).setValues(VERSES.map(function (v, i) {
+        return [i < 11 ? '每天' : '每週', v[0], v[2] || '', 'https://www.recoveryversion.com.tw/verse/' + v[1]].map(text_);
+      }));
+    });
+    var out = {};
+    rows_(T_VERSE, 3).forEach(function (r) { var t = clip_(r[2], 200); if (t) out[String(r[1]).trim()] = t; });
+    cache.put('verses', JSON.stringify(out), 300);
+    return out;
+  } catch (err) { console.warn('獎勵經文未讀取：' + err); return {}; }
+}
+
 function load(key) { return load_(auth_(key)); }
 
 function load_(u) {
   return {
     today: today_(),
+    verses: verses_(),
     me: { name: u.name, email: u.lite ? mask_(u.email) : u.email, lite: !!u.lite, remind: u.remind, hour: u.hour, gender: u.gender, role: u.role },
     linked: accounts_().filter(function (a) { return a.id === u.id; }).map(function (a) { return a.p; }),
     bind: u.lite ? [] : socialLinks_(u.id),
