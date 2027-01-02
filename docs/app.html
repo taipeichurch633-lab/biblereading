@@ -573,7 +573,7 @@ bg('#d8ecff')+rays(180,120,'#c5e1fb')+e(180,122,118,98,'#f0f8ff')+l('M152 176Q15
 ],[
 bg(N)+stars(NIGHT)+e(232,84,62,62,'#ffe9a8',4)+e(262,54,9,7,'#f7d98a')+e(196,116,7,6,'#f7d98a')+e(266,114,6,5,'#f7d98a')+face(232,84,1.6,2)+hill(200,'#6f9a78')+sheep(110,124,1.12,0)+book(110,178,.78)+soft(310,168,.8),
 bg('#e2f5d5')+l('M-10 34C70 8 130 52 200 30S320 18 370 36',Q,17)+l('M-10 34C70 8 130 52 200 30S320 18 370 36',B,10)+leaf(64,34,40,1.3,M)+leaf(300,34,60,1.3,G)+l('M180 34V66',Q,7)+fl([[132,92,20],[164,84,20],[198,84,20],[230,92,20],[146,124,21],[182,122,22],[216,124,21],[162,156,20],[200,156,20],[181,184,18],[164,106,20],[198,106,20],[181,142,22],[181,164,16]],V)+[[126,86],[158,77],[224,86],[174,178],[154,150]].map(function(q){return e(q[0],q[1],5,4,'#d3c0f0')}).join('')+leaf(180,62,-24,1.5,G)+leaf(180,66,-160,1.4,M)+face(181,122,1.7,1)+at(62,118,.62,fl([[-24,-6,14],[0,-9,15],[24,-6,14],[-13,14,15],[13,14,15],[0,34,13]],'#c3a9e6')+face(0,6,1,0))+at(302,122,.7,fl([[-24,-6,14],[0,-9,15],[24,-6,14],[-13,14,15],[13,14,15],[0,34,13]],'#c3a9e6')+face(0,6,1,0)),
-bg('#fff0c2')+[[52,48],[104,48],[78,93],[308,196],[256,196],[282,151]].map(function(q){return at(q[0],q[1],1,o('M0 -28L25 -14V14L0 28L-25 14V-14Z','#ffe08a'))}).join('')+o('M110 196Q96 176 112 164Q96 144 116 130Q104 108 130 98Q128 72 180 66Q232 72 230 98Q256 108 244 130Q264 144 248 164Q264 176 250 196Q180 212 110 196Z',A,5)+l('M118 131Q180 144 242 131M114 165Q180 178 246 165M132 99Q180 110 228 99','#e08e2a',4)+face(180,140,1.7,1)+bee(70,148,1.15,-8)+bee(292,72,1.2,8)+[[214,40],[150,38],[40,206]].map(function(q){return e(q[0],q[1],11,11,Y,3.5)+star(q[0],q[1],4,A)}).join(''),
+bg('#fff0c2')+rays(150,116,'#ffe08a')+heart(142,128,3,R,2.4)+face(142,92,2,0)+star(112,66,6,'#fff')+star(176,66,6,'#fff')+sheep(284,142,1.02,1)+sun(316,38,.62,1)+[[40,44,11],[30,176,9],[232,40,10],[222,196,8]].map(function(q){return star(q[0],q[1],q[2],A)}).join('')+[[66,212],[246,84],[338,98]].map(function(q){return heart(q[0],q[1],.34,P)}).join(''),
 bg('#d9f0f7')+soft(60,46,1.2)+soft(306,54,1.2)+p('M0 188H360V240H0Z','#9fd4e3')+o('M84 62H132V84Q154 96 154 120V198Q154 210 142 210H74Q62 210 62 198V120Q62 96 84 84Z','#fff',5)+p('M68 126Q88 118 108 126T148 126V196Q148 204 140 204H76Q68 204 68 196Z',C)+o('M80 44H136V66H80Z',R,5)+face(108,154,1.45,1)+sheep(250,124,1.2,1)+at(250,184,1,o('M-15 -16H15V16Q15 22 8 22H-8Q-15 22 -15 16Z','#fff')+o('M-11 -28H11V-15H-11Z',R)+heart(0,4,.28,R))+heart(186,66,.44,R),
 bg('#fff1cf')+sun(54,50,.75,1)+soft(160,42,1)+hill(212,'#d6a273')+at(60,196,.8,l('M0 -24V-46',Q,10)+l('M0 -24V-46',M,5)+leaf(0,-44,-20,.8)+at(0,-44,1,leaf(0,0,-20,.8)).replace('scale(1)','scale(-1 1)')+o('M-34 8Q-34 -30 0 -30T34 8Z','#e6bb8d')+face(0,-9,.9,0))+at(154,202,1,l('M0 0V-52',Q,11)+l('M0 0V-52',M,6)+leaf(0,-12,-30,.9)+at(0,-20,1,leaf(0,0,-30,.9)).replace('scale(1)','scale(-1 1)')+[0,1,2,3,4,5].map(function(i){var t=i*1.0472;return e(+(24*Math.cos(t)).toFixed(1),+(-76+24*Math.sin(t)).toFixed(1),15,15,P,4)}).join('')+e(0,-76,23,23,Y,4)+face(0,-76,.85,0))+tree(272,210,1.15,1)
 ],[
@@ -653,7 +653,7 @@ return Z})();
 function art(a,px){return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240"'+(px?' width="'+px+'" height="'+px*2/3+'"':'')+' aria-hidden="true">'+ART[a[0]][a[1]]+'</svg>'}
 
 /* 獎勵：以累計的打卡天數計算，讀哪一段都算；「全部完成」是新舊約每一段都讀完。
-   里程碑的四節經文引自臺灣福音書房《聖經恢復本》；每天、每週的經文由同工貼在資料庫的「獎勵經文」分頁。 */
+   里程碑的四節經文引自臺灣福音書房《聖經恢復本》；每天、每週的經文放在資料庫的「獎勵經文」分頁，同工可以修改。 */
 var DAILY=[
 ['主的話照亮今天的腳步。','詩篇 119:105','19/119'],
 ['人活著，要靠神的話得供應。','馬太福音 4:4','40/4'],
@@ -669,7 +669,7 @@ var DAILY=[
 WEEKLY=[
 ['晝夜默想主話的人有福了。','詩篇 1:2','19/1'],
 ['住在主裡面，也讓主的話住在我們裡面。','約翰福音 15:7','43/15'],
-['主的話比金子寶貴，比蜂蜜甘甜。','詩篇 19:10','19/19'],
+['主的話快活人心，明亮人眼。','詩篇 19:8','19/19'],
 ['像嬰孩切慕奶，天天長大。','彼得前書 2:2','60/2'],
 ['在我們裡面開始工作的主，必要完成。','腓立比書 1:6','50/1']],
 DO=['用這節經文向主禱告一分鐘。','把今天摸著的一句話讀出聲來，再讀一遍。','把今天的亮光傳給一位同伴。','為一位聖徒的讀經生活禱告。'],
@@ -693,7 +693,7 @@ function showCard(c,more){var x=$('#award');if(!x)return;if(S.kid){c=c.kid?c:kid
   x.innerHTML='<section class="award" tabindex="-1">'+(S.kid?conf():'')+'<div class="art">'+art(c.g)+'</div><h2>'+c.t+'</h2><p class="k">'+c.k+'</p><blockquote>'+esc(c.v)+'</blockquote><cite><a href="'+RV+c.u+'" target="_blank" rel="noopener">'+(c.full&&!c.kid?c.r+'（恢復本）':'讀恢復本 '+c.r)+'</a></cite><p class="do">'+c.a+'</p>'+(more&&more.length?'<p class="also">這次也得到：'+more.slice(0,4).map(function(m){return m.big?m.k:m.t}).join('、')+(more.length>4?'等 '+more.length+' 項':'')+'</p>':'')+(S.up>=0?'<p class="up">'+ART.f.cup(S.up)+'<span>得到'+CUP[S.up][1]+'！</span></p>':'')+'<div class="row"><button class="btn" id="sv">儲存成圖片</button><button class="link" id="cx">收起</button></div></section>';
   $('#cx').onclick=function(){x.innerHTML=''};$('#sv').onclick=function(){picture(c)}}
 function picture(c){
-  var W=1080,H=1500,cv=document.createElement('canvas'),g=cv.getContext('2d'),se=c.kid?'"Huninn","Noto Sans TC",sans-serif':'"Noto Serif TC",serif',sa=c.kid?se:'"Noto Sans TC",sans-serif',w0=c.kid?'#5b3a34':'#fff',w1=c.kid?'#85594d':'#f0d9a0';cv.width=W;cv.height=H;
+  var W=1080,H=1500+Math.max(0,Math.ceil(c.v.length/17)-3)*78,cv=document.createElement('canvas'),g=cv.getContext('2d'),se=c.kid?'"Huninn","Noto Sans TC",sans-serif':'"Noto Serif TC",serif',sa=c.kid?se:'"Noto Sans TC",sans-serif',w0=c.kid?'#5b3a34':'#fff',w1=c.kid?'#85594d':'#f0d9a0';cv.width=W;cv.height=H;
   var im=new Image(),ok=new Promise(function(y){im.onload=im.onerror=y});im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art(c.g,1080));
   (document.fonts?Promise.all([ok,document.fonts.load('700 84px '+se,c.t+c.v+c.k+c.r+S.me.name),document.fonts.load('400 36px "Noto Sans TC"',c.k+c.r+S.me.name)]):ok).catch(function(){}).then(function(){
     g.fillStyle=c.kid?'#fffaf0':'#12443f';g.fillRect(0,0,W,H);g.drawImage(im,0,0,W,720);g.fillStyle='#d9b25c';g.fillRect(0,720,W,8);
@@ -719,7 +719,7 @@ function album(h,g,got,A){var L=A.map(function(_,i){return got.filter(function(n
 
 /* 兒童版：登入、紀錄和獎勵都與一般版共用，只換成簡單活潑的畫面。圖像只用小綿羊、動植物和日常物品 */
 var KV=[['神的話像一盞小燈，照亮我的路！','身體要吃麵包，心裡要吃神的話！','神的話甜甜的，比蜂蜜還甜！','神的話有生命，讓我像小苗，一天比一天高！','主啊，開我的眼睛，讓我看見奇妙的事！','把神的話吃進心裡，心裡好歡喜！','打開神的話，亮光就照進來！','把神的話藏在心裡，當作寶貝！','聽見主的話，我的心暖暖的！','早上想，晚上想，我好愛神的話！','神的話是活的，天天幫助我！'],
-['白天想，晚上想，愛神話語的人有福了！','我像小葡萄，要連在主這棵葡萄樹上！','神的話比黃金寶貴，比蜂蜜還甜！','天天喝話語的奶，我就一天比一天強壯！','主在我裡面動工，祂一定會完成！'],
+['白天想，晚上想，愛神話語的人有福了！','我像小葡萄，要連在主這棵葡萄樹上！','神的話讓我心裡快樂，眼睛亮亮的！','天天喝話語的奶，我就一天比一天強壯！','主在我裡面動工，祂一定會完成！'],
 ['我像溪水旁的小樹，綠油油的，還結出好多水果！','聽主的話，又照著做，就像家蓋在磐石上，不怕風雨！','等候主就有新力量，像老鷹一樣飛起來！','我跑到終點了！謝謝主一路陪著我！']],
 KM=['溪水旁的小樹','磐石上的小屋','展翅的小老鷹','跑到終點了'],
 KD=['和家人一起禱告一句話。','把最喜歡的一句話，大聲念三遍！','畫一張圖，把今天讀的故事畫下來。','把今天的故事講給家人聽。'];
